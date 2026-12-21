@@ -96,6 +96,18 @@ export default function ClassTraKApp() {
   const [gpsCoords, setGpsCoords] = useState<string>('');
   const [cameraActive, setCameraActive] = useState(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+
+  const stopCamera = () => {
+    streamRef.current?.getTracks().forEach((t) => t.stop());
+    streamRef.current = null;
+    if (videoRef.current) {
+      const s = videoRef.current.srcObject as MediaStream | null;
+      s?.getTracks().forEach((t) => t.stop());
+      videoRef.current.srcObject = null;
+    }
+    setCameraActive(false);
+  };
   const [notifications, setNotifications] = useState<Record<string, number>>({
     timetable: 1,
     nextclass: 1,
@@ -182,6 +194,7 @@ export default function ClassTraKApp() {
           return;
         }
         activeStream = stream;
+        streamRef.current = stream;
         setCameraActive(true);
         if (videoRef.current) videoRef.current.srcObject = stream;
       })
@@ -192,7 +205,7 @@ export default function ClassTraKApp() {
     return () => {
       cancelled = true;
       activeStream?.getTracks().forEach((t) => t.stop());
-      setCameraActive(false);
+      stopCamera();
     };
   }, [view, user?.loginRole]);
 
@@ -249,6 +262,7 @@ export default function ClassTraKApp() {
           return;
         }
         activeStream = stream;
+        streamRef.current = stream;
         setCameraActive(true);
         if (videoRef.current) videoRef.current.srcObject = stream;
       })
@@ -259,7 +273,7 @@ export default function ClassTraKApp() {
     return () => {
       cancelled = true;
       activeStream?.getTracks().forEach((t) => t.stop());
-      setCameraActive(false);
+      stopCamera();
     };
   }, [view, user?.loginRole]);
 
