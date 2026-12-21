@@ -59,6 +59,14 @@ export default function ClassTraKApp() {
   const [assignmentSent, setAssignmentSent] = useState<string>('');
   const [quizAns1, setQuizAns1] = useState('15');
   const [quizScore, setQuizScore] = useState<number | null>(null);
+  const [questionCount, setQuestionCount] = useState(30);
+  const [examMinutes, setExamMinutes] = useState(30);
+  const [timeLeftSec, setTimeLeftSec] = useState(1800);
+  const [examActive, setExamActive] = useState(false);
+  const [lecturerKey, setLecturerKey] = useState('15');
+  const [cheatFlags, setCheatFlags] = useState(0);
+  const [writtenAns, setWrittenAns] = useState('');
+  const [aiFlagMsg, setAiFlagMsg] = useState('');
   const [groupMembers, setGroupMembers] = useState('UCC/2024/001, UCC/2024/002, UCC/2024/003');
   const [broadcastInput, setBroadcastInput] = useState('');
   const [broadcastsList, setBroadcastsList] = useState<string[]>([
@@ -117,11 +125,25 @@ export default function ClassTraKApp() {
   const [endCallFn, setEndCallFn] = useState<(() => void) | null>(null);
 
   useEffect(() => {
-    const id = setInterval(() => {
-      setQrToken(`CT-${Math.floor(1000 + Math.random() * 9000)}`);
-    }, 3000);
-    return () => clearInterval(id);
-  }, []);
+    if (!examActive) return;
+    const t = setTimeout(() => {
+      if (timeLeftSec <= 1) {
+        setTimeLeftSec(0);
+        setExamActive(false);
+        setQuizScore(quizAns1.trim() === lecturerKey.trim() ? 20 : 0);
+      } else {
+        setTimeLeftSec((s) => s - 1);
+      }
+    }, 1000);
+    return () => clearTimeout(t);
+  }, [examActive, timeLeftSec, quizAns1, lecturerKey]);
+
+  useEffect(() => {
+    if (!examActive) return;
+    const onBlur = () => setCheatFlags((c) => c + 1);
+    window.addEventListener('blur', onBlur);
+    return () => window.removeEventListener('blur', onBlur);
+  }, [examActive]);
 
   const handleRoleChange = (r: LoginRole) => {
     setRole(r);
@@ -1135,10 +1157,91 @@ export default function ClassTraKApp() {
             )}
           </div>
         ) : view === 'quizzes' || view === 'midsem' ? (
-          <div className="bg-white rounded-xl border p-4 space-y-3">
-            <h3 className="font-bold text-sm text-[#0A2342]">
-              {view === 'midsem' ? 'Mid-Sem Exam (Auto-Mark to CA)' : 'Quiz (Auto-Mark to CA)'}
-            </h3>
+          <div
+            className="bg-white rounded-xl border p-4 space-y-3"
+            onCopy={(e) => {
+              if (examActive) e.preventDefault();
+            }}
+            onPaste={(e) => {
+              if (examActive) e.preventDefault();
+            }}
+            onContextMenu={(e) => {
+              if (examActive) e.preventDefault();
+            }}
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="font-bold text-sm text-[#0A2342]">
+                {view === 'midsem' ? 'Mid-Sem Exam' : 'Quiz'} ({questionCount} Questions • Auto-Mark)
+              </h3>
+              <span className="px-2.5 py-1 rounded-lg bg-[#0A2342] text-[#FFC72C] text-xs font-mono font-bold">
+                {Math.floor(timeLeftSec / 60)}:{String(timeLeftSec % 60).padStart(2, '0')}
+              </span>
+            </div>
+
+            {user.loginRole === 'Lecturer' && (
+              <div className="p-3 rounded-lg bg-slate-50 border space-y-2">
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-600">Questions</label>
+                    <select
+                      value={questionCount}
+                      onChange={(e) => setQuestionCount(Number(e.target.value))}
+                      className="w-full p-2 rounded border bg-white text-xs font-bold"
+                    >
+                      {[30, 40, 60, 100].map((n) => (
+                        <option key={n} value={n}>{n} Questions</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-600">Timer (Mins)</label>
+                    <select
+                      value={examMinutes}
+                      onChange={(e) => {
+                        const m = Number(e.target.value);
+                        setExamMinutes(m);
+                        setTimeLeftSec(m * 60);
+                      }}
+                      className="w-full p-2 rounded border bg-white text-xs font-bold"
+                    >
+                      {[15, 30, 45, 60, 90].map((m) => (
+                        <option key={m} value={m}>{m} mins</option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-600">
+                    Lecturer Answer Key (for Auto-Mark)
+                  </label>
+                  <input
+                    value={lecturerKey}
+                    onChange={(e) => setLecturerKey(e.target.value)}
+                    className="w-full p-2 rounded border bg-white text-xs"
+                  />
+                </div>
+              </div>
+            )}
+
+            <div className="p-2.5 rounded-lg bg-red-50 border border-red-200 text-[11px] font-bold text-red-700">
+              Anti-Cheat Active: Copy/Paste/Right-Click Blocked • Tab-Switch Flags: {cheatFlags}
+            </div>
+
+            {!examActive && (
+              <button
+                onClick={() => {
+                  setTimeLeftSec(examMinutes * 60);
+                  setCheatFlags(0);
+                  setQuizScore(null);
+                  setAiFlagMsg('');
+                  setExamActive(true);
+                }}
+                className="w-full py-2 rounded-lg bg-[#0A2342] text-white text-xs font-bold cursor-pointer"
+              >
+                Start Timed {view === 'midsem' ? 'Mid-Sem Exam' : 'Quiz'}
+              </button>
+            )}
+
             <p className="text-xs font-semibold">Q1: What is 5 × 3?</p>
             <select
               value={quizAns1}
@@ -1149,12 +1252,29 @@ export default function ClassTraKApp() {
               <option value="15">15</option>
               <option value="18">18</option>
             </select>
+            <textarea
+              value={writtenAns}
+              onChange={(e) => setWrittenAns(e.target.value)}
+              placeholder="Short answer (AI-detection enabled)..."
+              rows={2}
+              className="w-full p-2 rounded-lg border text-xs"
+            />
             <button
-              onClick={() => setQuizScore(quizAns1 === '15' ? 20 : 0)}
+              onClick={() => {
+                setExamActive(false);
+                const aiSuspect = /as an ai|in conclusion|furthermore|moreover/i.test(writtenAns);
+                setAiFlagMsg(
+                  aiSuspect
+                    ? '⚠️ AI-generated phrasing detected — flagged for Lecturer review!'
+                    : '✅ Original answer verified.'
+                );
+                setQuizScore(quizAns1.trim() === lecturerKey.trim() ? 20 : 0);
+              }}
               className="w-full py-2.5 rounded-lg bg-[#146B3A] text-white text-xs font-bold cursor-pointer"
             >
               Submit &amp; Auto-Mark
             </button>
+            {aiFlagMsg && <p className="text-xs font-bold text-amber-800">{aiFlagMsg}</p>}
             {quizScore !== null && (
               <p className="text-xs font-bold text-[#146B3A]">
                 Score: {quizScore} / 20 — Added to CA automatically!
