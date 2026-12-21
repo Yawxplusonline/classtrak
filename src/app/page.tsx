@@ -1221,9 +1221,6 @@ export default function ClassTraKApp() {
             )}
             {user.loginRole !== 'Student' && (
               <>
-                <div className="p-3 rounded-xl bg-slate-50 border text-xs font-bold text-slate-600">
-                  Phone Number: {user.phone ?? 'Not set'}
-                </div>
                 {user.loginRole === 'Lecturer' && (
                   <>
                     <div>
