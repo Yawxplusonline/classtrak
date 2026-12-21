@@ -66,6 +66,10 @@ export default function ClassTraKApp() {
   const [uploadedResource, setUploadedResource] = useState('');
   const [lecturerClasses, setLecturerClasses] = useState('ITE L100 E Class, ITE L100 A Class');
   const [semester, setSemester] = useState<'Semester 1' | 'Semester 2'>('Semester 1');
+  const [qrDurationMins, setQrDurationMins] = useState(10);
+  const [presentStudents, setPresentStudents] = useState<AppUser[]>([DEMO_USERS[0], DEMO_USERS[1]]);
+  const [absentStudents, setAbsentStudents] = useState<AppUser[]>([DEMO_USERS[2]]);
+  const [attendanceSavedMsg, setAttendanceSavedMsg] = useState('');
   const [notifications, setNotifications] = useState<Record<string, number>>({
     timetable: 1,
     nextclass: 1,
@@ -558,6 +562,20 @@ export default function ClassTraKApp() {
           </div>
         ) : view === 'qr' ? (
           <div className="space-y-4">
+            {user.loginRole === 'Lecturer' && (
+              <div className="flex items-center justify-between p-3 rounded-lg bg-slate-50 border">
+                <span className="text-sm font-semibold">QR Active Duration (Minutes)</span>
+                <select
+                  value={qrDurationMins}
+                  onChange={(e) => setQrDurationMins(Number(e.target.value))}
+                  className="p-2 rounded-lg border bg-white text-sm font-bold"
+                >
+                  {[5, 10, 15, 30, 60].map((m) => (
+                    <option key={m} value={m}>{m} mins</option>
+                  ))}
+                </select>
+              </div>
+            )}
             <label className="flex items-center justify-between p-3 rounded-lg bg-slate-50 border">
               <span className="text-sm font-semibold">GPS Inside Lecture Hall (50–100m)</span>
               <input
@@ -593,6 +611,85 @@ export default function ClassTraKApp() {
               {user.loginRole === 'Lecturer' ? 'ACTIVE (3s ROTATION)' : 'SIMULATE QR SCAN'}
             </button>
             {scanMsg && <p className="text-sm font-bold text-[#0A2342]">{scanMsg}</p>}
+            {user.loginRole === 'Lecturer' && (
+              <div className="space-y-3 pt-2 border-t">
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => {
+                      const attScore = Math.round((presentStudents.length / (presentStudents.length + absentStudents.length || 1)) * 20);
+                      setComponents(components.map((c) => (c.id === 'att' ? { ...c, obtained: attScore } : c)));
+                      setAttendanceSavedMsg(
+                        `Submitted! Present: ${presentStudents.length}, Absent: ${absentStudents.length}. Pushed ${attScore}/20 to CA.`
+                      );
+                    }}
+                    className="flex-1 py-2.5 rounded-lg bg-[#0A2342] text-white text-xs font-bold cursor-pointer"
+                  >
+                    Submit Attendance &amp; Push to CA
+                  </button>
+                  <button
+                    onClick={() => {
+                      setPresentStudents([]);
+                      setAbsentStudents([]);
+                      setAttendanceSavedMsg('Semester attendance cleared!');
+                    }}
+                    className="px-4 py-2.5 rounded-lg bg-red-600 text-white text-xs font-bold cursor-pointer"
+                  >
+                    Clear Semester
+                  </button>
+                </div>
+                {attendanceSavedMsg && (
+                  <p className="text-xs font-bold text-[#146B3A]">{attendanceSavedMsg}</p>
+                )}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+                    <div className="font-bold text-xs text-[#146B3A] mb-1">
+                      Present ({presentStudents.length})
+                    </div>
+                    {presentStudents.map((s) => (
+                      <div key={s.id} className="text-xs text-slate-700">
+                        • {s.name} ({s.indexNumber})
+                      </div>
+                    ))}
+                  </div>
+                  <div className="p-3 rounded-xl bg-red-50 border border-red-200">
+                    <div className="font-bold text-xs text-red-700 mb-1">
+                      Absent ({absentStudents.length})
+                    </div>
+                    {absentStudents.map((s) => (
+                      <div key={s.id} className="text-xs text-slate-700">
+                        • {s.name} ({s.indexNumber})
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <div className="grid grid-cols-4 gap-2">
+                  {(['pdf', 'xlsx', 'csv', 'docx'] as const).map((fmt) => (
+                    <button
+                      key={fmt}
+                      onClick={() => {
+                        const rows = [
+                          ...presentStudents.map((s) => ({
+                            name: s.name,
+                            indexNumber: s.indexNumber ?? '',
+                            phone: s.phone ?? '',
+                            className: `L${s.level ?? '100'} ${s.classSection ?? 'E'}`,
+                            weekTotal: 3,
+                            monthTotal: 12,
+                            semesterTotal: 36,
+                          })),
+                        ];
+                        if (fmt === 'pdf') exportAttendancePdf(rows);
+                        else if (fmt === 'docx') exportAttendanceWord(rows);
+                        else exportAttendanceExcel(rows, fmt);
+                      }}
+                      className="py-2 rounded-lg bg-[#146B3A] text-white text-xs font-bold uppercase cursor-pointer"
+                    >
+                      {fmt}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         ) : view === 'ca' ? (
           <div className="space-y-3">
@@ -630,6 +727,23 @@ export default function ClassTraKApp() {
                 />
               </div>
             ))}
+            <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 space-y-1.5">
+              <div className="font-bold text-xs uppercase text-amber-900">
+                Exam Grade Predictor (CA {finalCa}/40 + 60-Mark Exam = 100%)
+              </div>
+              {[50, 60, 70, 80].map((target) => {
+                const needed = Math.max(0, target - finalCa).toFixed(1);
+                return (
+                  <div key={target} className="text-xs text-amber-900 flex justify-between">
+                    <span>To score {target}%:</span>
+                    <span className="font-bold">Need {needed} / 60 in Exam</span>
+                  </div>
+                );
+              })}
+              <div className="text-[11px] font-bold text-red-700 pt-1">
+                ⚠️ Warning: Total 30% = Grade E • Total 20% = Resit
+              </div>
+            </div>
             <div className="grid grid-cols-3 gap-2 pt-2">
               <button
                 onClick={() => exportCaPdf(components, user.name)}
