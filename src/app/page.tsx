@@ -22,7 +22,7 @@ import { exportAttendanceExcel, exportAttendancePdf, exportAttendanceWord } from
 import { AppUser, CaComponent, LoginRole } from '@/lib/types';
 import { startAudioCall } from '@/lib/webrtc';
 
-type View = 'dashboard' | 'qr' | 'ca' | 'chat' | 'quiz' | 'timetable' | 'students';
+type View = 'dashboard' | 'qr' | 'ca' | 'chat' | 'quiz' | 'timetable' | 'students' | 'profile';
 
 export default function ClassTraKApp() {
   const [role, setRole] = useState<LoginRole>('Student');
@@ -36,6 +36,7 @@ export default function ClassTraKApp() {
   const [qrToken, setQrToken] = useState('CT-8821');
   const [insideHall, setInsideHall] = useState(true);
   const [scanMsg, setScanMsg] = useState('');
+  const [profileSaved, setProfileSaved] = useState('');
 
   // CA Calculator
   const [components, setComponents] = useState<CaComponent[]>(defaultCaComponents);
@@ -275,6 +276,22 @@ export default function ClassTraKApp() {
                   <div className="text-xs text-slate-500">Role-enforced messaging + WebRTC</div>
                 </div>
               </button>
+
+              <button
+                onClick={() => {
+                  setProfileSaved('');
+                  setView('profile');
+                }}
+                className="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-left"
+              >
+                <UserCheck className="w-6 h-6 text-[#006B3F]" />
+                <div>
+                  <div className="font-bold text-sm">Profile Setup (Selection Only)</div>
+                  <div className="text-xs text-slate-500">
+                    Programme, Level, Class &amp; Role Badge
+                  </div>
+                </div>
+              </button>
             </div>
           </div>
         ) : view === 'qr' ? (
@@ -354,6 +371,96 @@ export default function ClassTraKApp() {
                 <Download className="w-4 h-4" /> Word
               </button>
             </div>
+          </div>
+        ) : view === 'profile' ? (
+          <div className="max-w-lg mx-auto bg-white rounded-2xl shadow border border-slate-200 p-6 space-y-4">
+            <h2 className="text-lg font-extrabold text-[#0A2342]">
+              {user.loginRole} Profile Setup (Selection Only)
+            </h2>
+            {user.indexNumber && (
+              <div className="p-3 rounded-xl bg-slate-50 border text-xs font-bold text-slate-600">
+                Index Number (Locked): {user.indexNumber}
+              </div>
+            )}
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">Programme</label>
+              <select
+                value={user.programme ?? 'ITE'}
+                onChange={(e) => setUser({ ...user, programme: e.target.value })}
+                className="w-full p-3 rounded-xl border border-slate-200 bg-white"
+              >
+                {['ITE', 'BSc IT', 'BSc CS', 'B.Ed'].map((p) => (
+                  <option key={p} value={p}>{p}</option>
+                ))}
+              </select>
+            </div>
+            {user.loginRole === 'Student' && (
+              <>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">Level</label>
+                    <select
+                      value={user.level ?? '100'}
+                      onChange={(e) => setUser({ ...user, level: e.target.value })}
+                      className="w-full p-3 rounded-xl border border-slate-200 bg-white"
+                    >
+                      {['100', '200', '300', '400'].map((l) => (
+                        <option key={l} value={l}>Level {l}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">Class</label>
+                    <select
+                      value={user.classSection ?? 'E'}
+                      onChange={(e) => setUser({ ...user, classSection: e.target.value })}
+                      className="w-full p-3 rounded-xl border border-slate-200 bg-white"
+                    >
+                      {['A', 'B', 'C', 'D', 'E', 'F'].map((c) => (
+                        <option key={c} value={c}>Class {c}</option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">Profile Role</label>
+                  <select
+                    value={user.profileRole ?? 'Ordinary Student'}
+                    onChange={(e) =>
+                      setUser({
+                        ...user,
+                        profileRole: e.target.value as AppUser['profileRole'],
+                      })
+                    }
+                    className="w-full p-3 rounded-xl border border-slate-200 bg-white"
+                  >
+                    {[
+                      'Ordinary Student',
+                      'Course Rep',
+                      'Assistant Course Rep',
+                      'EC',
+                      'Gnatoc Rep',
+                      'Treasurer',
+                      'Organizer',
+                      'PRO',
+                      'Wocom',
+                      'Sports / Games Rep',
+                    ].map((r) => (
+                      <option key={r} value={r}>{r}</option>
+                    ))}
+                  </select>
+                </div>
+              </>
+            )}
+            <button
+              onClick={() => setProfileSaved('Profile saved!')}
+              className="w-full py-3 rounded-xl bg-[#146B3A] text-white font-bold cursor-pointer"
+            >
+              SAVE PROFILE
+            </button>
+            {profileSaved && (
+              <p className="text-sm font-bold text-[#146B3A]">{profileSaved}</p>
+            )}
           </div>
         ) : (
           <div className="space-y-3">
