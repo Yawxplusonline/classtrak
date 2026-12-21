@@ -97,7 +97,7 @@ export default function ClassTraKApp() {
   ]);
   const [uploadedResource, setUploadedResource] = useState('');
   const [manualCaOverride, setManualCaOverride] = useState<string>('');
-  const [lecturerClasses, setLecturerClasses] = useState('ITE L100 E Class, ITE L100 A Class');
+  const [lecturerClasses, setLecturerClasses] = useState('');
   const [semester, setSemester] = useState<'Semester 1' | 'Semester 2'>('Semester 1');
   const [qrDurationMins, setQrDurationMins] = useState(10);
   const [presentStudents, setPresentStudents] = useState<AppUser[]>([DEMO_USERS[0], DEMO_USERS[1]]);
@@ -588,8 +588,16 @@ export default function ClassTraKApp() {
                 <div><span className="font-bold">Phone Number:</span> {user.phone}</div>
                 <div><span className="font-bold">Course Teaching:</span> {user.programme ?? 'Database Management'}</div>
                 <div><span className="font-bold">Faculty:</span> {user.faculty ?? 'Faculty of Applied Sciences and Mathematics Education (FASME)'}</div>
-                <div><span className="font-bold">Classes Teaching:</span> {lecturerClasses}</div>
-                <div><span className="font-bold">Auto-Totals:</span> 120 Students (72 Male, 48 Female) • {semester}</div>
+                <div>
+                  <span className="font-bold">Classes Teaching:</span>{' '}
+                  {lecturerClasses || 'None selected yet'}
+                </div>
+                <div>
+                  <span className="font-bold">Auto-Totals:</span>{' '}
+                  {lecturerClasses
+                    ? `120 Students (72 Male, 48 Female) • ${semester}`
+                    : `0 Students • ${semester}`}
+                </div>
               </div>
             )}
 
@@ -1324,8 +1332,16 @@ export default function ClassTraKApp() {
                 <div><span className="font-bold">Phone Number:</span> {user.phone}</div>
                 <div><span className="font-bold">Course Teaching:</span> {user.programme ?? 'Database Management'}</div>
                 <div><span className="font-bold">Faculty:</span> {user.faculty ?? 'Faculty of Applied Sciences and Mathematics Education (FASME)'}</div>
-                <div><span className="font-bold">Classes Teaching:</span> {lecturerClasses}</div>
-                <div><span className="font-bold">Auto-Totals:</span> 120 Students (72 Male, 48 Female) • {semester}</div>
+                <div>
+                  <span className="font-bold">Classes Teaching:</span>{' '}
+                  {lecturerClasses || 'None selected yet'}
+                </div>
+                <div>
+                  <span className="font-bold">Auto-Totals:</span>{' '}
+                  {lecturerClasses
+                    ? `120 Students (72 Male, 48 Female) • ${semester}`
+                    : `0 Students • ${semester}`}
+                </div>
               </div>
             )}
 
