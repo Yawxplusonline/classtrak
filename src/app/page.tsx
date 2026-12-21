@@ -163,20 +163,6 @@ export default function ClassTraKApp() {
               <form onSubmit={handleLogin} className="space-y-4">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                    Select Role (5 Roles Only)
-                  </label>
-                  <select
-                    value={role}
-                    onChange={(e) => handleRoleChange(e.target.value as LoginRole)}
-                    className="w-full p-3 rounded-xl border border-slate-200 bg-white font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#146B3A]"
-                  >
-                    {LOGIN_ROLES.map((r) => (
-                      <option key={r} value={r}>{r}</option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
                     {role === 'Student' ? 'Index Number' : 'Phone Number'}
                   </label>
                   <input
@@ -213,14 +199,19 @@ export default function ClassTraKApp() {
               </form>
 
               <div className="mt-4 pt-3 border-t border-slate-100 text-center text-xs text-slate-500">
-                <span>Quick switch: </span>
-                <button
-                  type="button"
-                  onClick={() => handleRoleChange(role === 'Student' ? 'Lecturer' : 'Student')}
-                  className="text-[#146B3A] font-bold hover:underline cursor-pointer"
-                >
-                  Go to {role === 'Student' ? 'Lecturer' : 'Student'} Login
-                </button>
+                <div className="mb-2 font-medium">Switch Login Role:</div>
+                <div className="flex flex-wrap justify-center gap-2">
+                  {LOGIN_ROLES.filter((r) => r !== role).map((r) => (
+                    <button
+                      key={r}
+                      type="button"
+                      onClick={() => handleRoleChange(r)}
+                      className="px-2.5 py-1 rounded-lg bg-emerald-50 text-[#146B3A] font-bold hover:bg-emerald-100 transition cursor-pointer"
+                    >
+                      {r}
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
           </div>
