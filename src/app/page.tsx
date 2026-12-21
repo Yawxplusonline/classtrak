@@ -152,11 +152,24 @@ export default function ClassTraKApp() {
       navigator.geolocation.getCurrentPosition(
         (pos) => {
           if (!cancelled) {
-            setGpsCoords(`${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)}`);
+            const { latitude, longitude } = pos.coords;
+            setGpsCoords(`${latitude.toFixed(5)}, ${longitude.toFixed(5)}`);
+            // USTED Kumasi Lecture Hall reference (6.6975, -1.6780), 100m radius
+            const toRad = (v: number) => (v * Math.PI) / 180;
+            const dLat = toRad(6.6975 - latitude);
+            const dLon = toRad(-1.678 - longitude);
+            const a =
+              Math.sin(dLat / 2) ** 2 +
+              Math.cos(toRad(latitude)) * Math.cos(toRad(6.6975)) * Math.sin(dLon / 2) ** 2;
+            const dist = 6371000 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+            setInsideHall(dist <= 100);
           }
         },
         () => {
-          if (!cancelled) setGpsCoords('GPS permission denied');
+          if (!cancelled) {
+            setGpsCoords('GPS permission denied');
+            setInsideHall(false);
+          }
         }
       );
     }
@@ -206,11 +219,24 @@ export default function ClassTraKApp() {
       navigator.geolocation.getCurrentPosition(
         (pos) => {
           if (!cancelled) {
-            setGpsCoords(`${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)}`);
+            const { latitude, longitude } = pos.coords;
+            setGpsCoords(`${latitude.toFixed(5)}, ${longitude.toFixed(5)}`);
+            // USTED Kumasi Lecture Hall reference (6.6975, -1.6780), 100m radius
+            const toRad = (v: number) => (v * Math.PI) / 180;
+            const dLat = toRad(6.6975 - latitude);
+            const dLon = toRad(-1.678 - longitude);
+            const a =
+              Math.sin(dLat / 2) ** 2 +
+              Math.cos(toRad(latitude)) * Math.cos(toRad(6.6975)) * Math.sin(dLon / 2) ** 2;
+            const dist = 6371000 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+            setInsideHall(dist <= 100);
           }
         },
         () => {
-          if (!cancelled) setGpsCoords('GPS permission denied');
+          if (!cancelled) {
+            setGpsCoords('GPS permission denied');
+            setInsideHall(false);
+          }
         }
       );
     }
@@ -737,15 +763,16 @@ export default function ClassTraKApp() {
                 </select>
               </div>
             )}
-            <label className="flex items-center justify-between p-3 rounded-lg bg-slate-50 border">
-              <span className="text-sm font-semibold">GPS Inside Lecture Hall (50–100m)</span>
-              <input
-                type="checkbox"
-                checked={insideHall}
-                onChange={(e) => setInsideHall(e.target.checked)}
-                className="w-5 h-5 accent-[#006B3F]"
-              />
-            </label>
+            {gpsCoords && gpsCoords !== 'GPS permission denied' && (
+              <a
+                href={`https://www.google.com/maps?q=${gpsCoords.replace(' ', '')}`}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-block text-xs font-bold text-[#0A2342] underline"
+              >
+                📍 View Exact Location on Google Maps ({gpsCoords})
+              </a>
+            )}
             {!insideHall ? (
               <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-bold flex items-center gap-2">
                 <ShieldAlert className="w-5 h-5" />
