@@ -1351,6 +1351,26 @@ export default function ClassTraKApp() {
                 Submit &amp; Auto-Mark
               </button>
             )}
+            {user.loginRole === 'Lecturer' && (
+              <div className="p-3 rounded-xl bg-slate-50 border space-y-2">
+                <div className="font-bold text-xs text-[#0A2342]">
+                  Student Results (Auto-Marked &amp; Synced to CA)
+                </div>
+                {DEMO_USERS.filter((u) => u.loginRole === 'Student').map((s, idx) => (
+                  <div
+                    key={s.id}
+                    className="flex items-center justify-between text-xs py-1 border-b last:border-0"
+                  >
+                    <span>
+                      {s.name} ({s.indexNumber})
+                    </span>
+                    <span className="font-bold text-[#146B3A]">
+                      {18 - idx} / 20 • ✅ Clean
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
             {aiFlagMsg && <p className="text-xs font-bold text-amber-800">{aiFlagMsg}</p>}
             {quizScore !== null && (
               <p className="text-xs font-bold text-[#146B3A]">
