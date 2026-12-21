@@ -724,18 +724,11 @@ export default function ClassTraKApp() {
                 )}
               </div>
             )}
-            <button
-              onClick={() =>
-                setScanMsg(
-                  insideHall
-                    ? `Attendance marked for ${user.name} (${qrToken})`
-                    : 'Rejected: Outside Hall'
-                )
-              }
-              className="w-full py-3 rounded-lg bg-[#006B3F] text-white font-bold"
-            >
-              {user.loginRole === 'Lecturer' ? 'ACTIVE (3s ROTATION)' : 'SIMULATE QR SCAN'}
-            </button>
+            {user.loginRole === 'Lecturer' && (
+              <div className="w-full py-3 rounded-lg bg-[#006B3F] text-white font-bold text-center">
+                ACTIVE (3s ROTATION)
+              </div>
+            )}
             {scanMsg && <p className="text-sm font-bold text-[#0A2342]">{scanMsg}</p>}
             {user.loginRole === 'Lecturer' && (
               <div className="space-y-3 pt-2 border-t">
