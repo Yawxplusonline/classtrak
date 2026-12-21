@@ -557,7 +557,10 @@ export default function ClassTraKApp() {
               </>
             )}
             <button
-              onClick={() => setProfileSaved('Profile saved!')}
+              onClick={() => {
+                setProfileSaved('Profile saved!');
+                setView('dashboard');
+              }}
               className="w-full py-3 rounded-xl bg-[#146B3A] text-white font-bold cursor-pointer"
             >
               SAVE PROFILE
