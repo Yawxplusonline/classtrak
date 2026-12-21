@@ -34,6 +34,7 @@ type View =
   | 'timetable'
   | 'nextclass'
   | 'broadcasts'
+  | 'resources'
   | 'students'
   | 'profile';
 
@@ -64,6 +65,7 @@ export default function ClassTraKApp() {
     'Dr. Yaw Osei: Mid-Sem Quiz opens Friday at 8:00 AM.',
   ]);
   const [uploadedResource, setUploadedResource] = useState('');
+  const [manualCaOverride, setManualCaOverride] = useState<string>('');
   const [lecturerClasses, setLecturerClasses] = useState('ITE L100 E Class, ITE L100 A Class');
   const [semester, setSemester] = useState<'Semester 1' | 'Semester 2'>('Semester 1');
   const [qrDurationMins, setQrDurationMins] = useState(10);
@@ -102,7 +104,11 @@ export default function ClassTraKApp() {
   const components = caByCourse[selectedCourse] ?? defaultCaComponents();
   const setComponents = (next: CaComponent[]) =>
     setCaByCourse((prev) => ({ ...prev, [selectedCourse]: next }));
-  const finalCa = calculateFinalCa(components);
+  const calculatedCa = calculateFinalCa(components);
+  const finalCa =
+    manualCaOverride.trim() !== '' && !Number.isNaN(Number(manualCaOverride))
+      ? Math.min(40, Math.max(0, Number(manualCaOverride)))
+      : calculatedCa;
 
   // Chat & WebRTC Audio Call
   const [chatTarget, setChatTarget] = useState<AppUser | null>(null);
@@ -479,7 +485,7 @@ export default function ClassTraKApp() {
                   <MessageSquare className="w-6 h-6 text-[#006B3F]" />
                   <div>
                     <div className="font-bold text-sm">Broadcast Messages</div>
-                    <div className="text-xs text-slate-500">Announcements &amp; Resources</div>
+                    <div className="text-xs text-slate-500">Announcements from Lecturers/HOD</div>
                   </div>
                 </div>
                 {notifications.broadcasts > 0 && (
@@ -487,6 +493,17 @@ export default function ClassTraKApp() {
                     {notifications.broadcasts}
                   </span>
                 )}
+              </button>
+
+              <button
+                onClick={() => setView('resources')}
+                className="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-left cursor-pointer"
+              >
+                <Download className="w-6 h-6 text-[#006B3F]" />
+                <div>
+                  <div className="font-bold text-sm">Resources</div>
+                  <div className="text-xs text-slate-500">Upload &amp; Download Lecture Materials</div>
+                </div>
               </button>
 
               <button
@@ -727,6 +744,22 @@ export default function ClassTraKApp() {
                 />
               </div>
             ))}
+            {user.loginRole === 'Lecturer' && (
+              <div className="flex items-center justify-between p-3 rounded-lg bg-slate-50 border">
+                <span className="text-xs font-bold text-slate-700">
+                  Manual Final CA Override (/40)
+                </span>
+                <input
+                  type="number"
+                  min={0}
+                  max={40}
+                  placeholder="Auto"
+                  value={manualCaOverride}
+                  onChange={(e) => setManualCaOverride(e.target.value)}
+                  className="w-24 p-1.5 text-right border rounded font-bold bg-white text-sm"
+                />
+              </div>
+            )}
             <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 space-y-1.5">
               <div className="font-bold text-xs uppercase text-amber-900">
                 Exam Grade Predictor (CA {finalCa}/40 + 60-Mark Exam = 100%)
@@ -979,9 +1012,7 @@ export default function ClassTraKApp() {
           <div className="space-y-4">
             {user.loginRole !== 'Student' && (
               <div className="bg-white rounded-xl border p-4 space-y-3">
-                <h3 className="font-bold text-sm text-[#0A2342]">
-                  Send Broadcast &amp; Upload Resource
-                </h3>
+                <h3 className="font-bold text-sm text-[#0A2342]">Send Broadcast Message</h3>
                 <input
                   value={broadcastInput}
                   onChange={(e) => setBroadcastInput(e.target.value)}
@@ -998,6 +1029,24 @@ export default function ClassTraKApp() {
                 >
                   Send Broadcast Message
                 </button>
+              </div>
+            )}
+            <div className="bg-amber-50 rounded-xl border border-amber-200 p-4 space-y-1">
+              <h3 className="font-bold text-sm text-amber-900">Broadcast Messages</h3>
+              {broadcastsList.map((b, i) => (
+                <p key={i} className="text-xs text-amber-800">• {b}</p>
+              ))}
+            </div>
+          </div>
+        ) : view === 'resources' ? (
+          <div className="bg-white rounded-xl border p-4 space-y-3">
+            <h3 className="font-bold text-sm text-[#0A2342]">
+              {user.loginRole === 'Lecturer'
+                ? 'Upload Course Resources for Students'
+                : 'Downloadable Course Resources'}
+            </h3>
+            {user.loginRole === 'Lecturer' && (
+              <>
                 <input
                   type="file"
                   onChange={(e) => setUploadedResource(e.target.files?.[0]?.name ?? '')}
@@ -1008,23 +1057,14 @@ export default function ClassTraKApp() {
                     Uploaded resource: {uploadedResource}
                   </p>
                 )}
-              </div>
+              </>
             )}
-            <div className="bg-amber-50 rounded-xl border border-amber-200 p-4 space-y-1">
-              <h3 className="font-bold text-sm text-amber-900">Broadcast Messages</h3>
-              {broadcastsList.map((b, i) => (
-                <p key={i} className="text-xs text-amber-800">• {b}</p>
-              ))}
-            </div>
-            <div className="bg-white rounded-xl border p-4 space-y-2">
-              <h3 className="font-bold text-sm text-[#0A2342]">Downloadable Resources</h3>
-              <button
-                onClick={() => exportCaPdf(components, user.name)}
-                className="w-full py-2.5 rounded-lg bg-[#0A2342] text-white text-xs font-bold cursor-pointer"
-              >
-                Download Week 1 Lecture Slides (PDF)
-              </button>
-            </div>
+            <button
+              onClick={() => exportCaPdf(components, user.name)}
+              className="w-full py-2.5 rounded-lg bg-[#0A2342] text-white text-xs font-bold cursor-pointer"
+            >
+              Download Week 1 Lecture Slides (PDF)
+            </button>
           </div>
         ) : view === 'assignments' ? (
           <div className="bg-white rounded-xl border p-4 space-y-3">
