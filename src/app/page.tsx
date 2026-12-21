@@ -57,6 +57,20 @@ export default function ClassTraKApp() {
   const [assignmentSent, setAssignmentSent] = useState<string>('');
   const [quizAns1, setQuizAns1] = useState('15');
   const [quizScore, setQuizScore] = useState<number | null>(null);
+  const [notifications, setNotifications] = useState<Record<string, number>>({
+    timetable: 1,
+    nextclass: 1,
+    broadcasts: 2,
+    quizzes: 1,
+    assignments: 1,
+    midsem: 1,
+    chat: 2,
+  });
+
+  const openSection = (targetView: View) => {
+    setNotifications((prev) => ({ ...prev, [targetView]: 0 }));
+    setView(targetView);
+  };
 
   // CA Calculator (per-course / per-lecturer)
   const courses = [
@@ -371,80 +385,129 @@ export default function ClassTraKApp() {
               )}
 
               <button
-                onClick={() => setView('chat')}
-                className="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-left"
+                onClick={() => openSection('chat')}
+                className="flex items-center justify-between gap-3 p-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-left cursor-pointer"
               >
-                <MessageSquare className="w-6 h-6 text-[#006B3F]" />
-                <div>
-                  <div className="font-bold text-sm">1-to-1 Chats &amp; Live Audio Call</div>
-                  <div className="text-xs text-slate-500">Role-enforced messaging + WebRTC</div>
+                <div className="flex items-center gap-3">
+                  <MessageSquare className="w-6 h-6 text-[#006B3F]" />
+                  <div>
+                    <div className="font-bold text-sm">1-to-1 Chats &amp; Live Audio Call</div>
+                    <div className="text-xs text-slate-500">Role-enforced messaging + WebRTC</div>
+                  </div>
                 </div>
+                {notifications.chat > 0 && (
+                  <span className="px-2 py-0.5 rounded-full bg-red-600 text-white text-[11px] font-bold">
+                    {notifications.chat}
+                  </span>
+                )}
               </button>
 
               <button
-                onClick={() => setView('timetable')}
-                className="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-left cursor-pointer"
+                onClick={() => openSection('timetable')}
+                className="flex items-center justify-between gap-3 p-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-left cursor-pointer"
               >
-                <Download className="w-6 h-6 text-[#006B3F]" />
-                <div>
-                  <div className="font-bold text-sm">Timetable</div>
-                  <div className="text-xs text-slate-500">Full week schedule &amp; 4 hrs today</div>
+                <div className="flex items-center gap-3">
+                  <Download className="w-6 h-6 text-[#006B3F]" />
+                  <div>
+                    <div className="font-bold text-sm">Timetable</div>
+                    <div className="text-xs text-slate-500">Full week schedule &amp; 4 hrs today</div>
+                  </div>
                 </div>
+                {notifications.timetable > 0 && (
+                  <span className="px-2 py-0.5 rounded-full bg-red-600 text-white text-[11px] font-bold">
+                    {notifications.timetable}
+                  </span>
+                )}
               </button>
 
               <button
-                onClick={() => setView('nextclass')}
-                className="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-left cursor-pointer"
+                onClick={() => openSection('nextclass')}
+                className="flex items-center justify-between gap-3 p-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-left cursor-pointer"
               >
-                <QrCode className="w-6 h-6 text-[#006B3F]" />
-                <div>
-                  <div className="font-bold text-sm">Next Class</div>
-                  <div className="text-xs text-slate-500">Computing — 8:00–10:00, Hall 3</div>
+                <div className="flex items-center gap-3">
+                  <QrCode className="w-6 h-6 text-[#006B3F]" />
+                  <div>
+                    <div className="font-bold text-sm">Next Class</div>
+                    <div className="text-xs text-slate-500">Computing — 8:00–10:00, Hall 3</div>
+                  </div>
                 </div>
+                {notifications.nextclass > 0 && (
+                  <span className="px-2 py-0.5 rounded-full bg-red-600 text-white text-[11px] font-bold">
+                    15m
+                  </span>
+                )}
               </button>
 
               <button
-                onClick={() => setView('broadcasts')}
-                className="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-left cursor-pointer"
+                onClick={() => openSection('broadcasts')}
+                className="flex items-center justify-between gap-3 p-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-left cursor-pointer"
               >
-                <MessageSquare className="w-6 h-6 text-[#006B3F]" />
-                <div>
-                  <div className="font-bold text-sm">Broadcast Messages</div>
-                  <div className="text-xs text-slate-500">Announcements &amp; Resources</div>
+                <div className="flex items-center gap-3">
+                  <MessageSquare className="w-6 h-6 text-[#006B3F]" />
+                  <div>
+                    <div className="font-bold text-sm">Broadcast Messages</div>
+                    <div className="text-xs text-slate-500">Announcements &amp; Resources</div>
+                  </div>
                 </div>
+                {notifications.broadcasts > 0 && (
+                  <span className="px-2 py-0.5 rounded-full bg-red-600 text-white text-[11px] font-bold">
+                    {notifications.broadcasts}
+                  </span>
+                )}
               </button>
 
               <button
-                onClick={() => setView('quizzes')}
-                className="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-left cursor-pointer"
+                onClick={() => openSection('quizzes')}
+                className="flex items-center justify-between gap-3 p-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-left cursor-pointer"
               >
-                <Calculator className="w-6 h-6 text-[#006B3F]" />
-                <div>
-                  <div className="font-bold text-sm">Quizzes</div>
-                  <div className="text-xs text-slate-500">Auto-marked &amp; added to CA</div>
+                <div className="flex items-center gap-3">
+                  <Calculator className="w-6 h-6 text-[#006B3F]" />
+                  <div>
+                    <div className="font-bold text-sm">Quizzes</div>
+                    <div className="text-xs text-slate-500">Auto-marked &amp; added to CA</div>
+                  </div>
                 </div>
+                {notifications.quizzes > 0 && (
+                  <span className="px-2 py-0.5 rounded-full bg-red-600 text-white text-[11px] font-bold">
+                    {notifications.quizzes}
+                  </span>
+                )}
               </button>
 
               <button
-                onClick={() => setView('assignments')}
-                className="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-left cursor-pointer"
+                onClick={() => openSection('assignments')}
+                className="flex items-center justify-between gap-3 p-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-left cursor-pointer"
               >
-                <Download className="w-6 h-6 text-[#006B3F]" />
-                <div>
-                  <div className="font-bold text-sm">Assignments</div>
-                  <div className="text-xs text-slate-500">Download &amp; Upload to Lecturer</div>
+                <div className="flex items-center gap-3">
+                  <Download className="w-6 h-6 text-[#006B3F]" />
+                  <div>
+                    <div className="font-bold text-sm">Assignments</div>
+                    <div className="text-xs text-slate-500">Download &amp; Upload to Lecturer</div>
+                  </div>
                 </div>
+                {notifications.assignments > 0 && (
+                  <span className="px-2 py-0.5 rounded-full bg-red-600 text-white text-[11px] font-bold">
+                    {notifications.assignments}
+                  </span>
+                )}
               </button>
 
               <button
-                onClick={() => setView('midsem')}
-                className="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-left cursor-pointer"
+                onClick={() => openSection('midsem')}
+                className="flex items-center justify-between gap-3 p-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-left cursor-pointer"
               >
-                <Calculator className="w-6 h-6 text-[#006B3F]" />
-                <div>
-                  <div className="font-bold text-sm">Mid-Sem Exams</div>
-                  <div className="text-xs text-slate-500">Exam portal &amp; auto-grading</div>
+                <div className="flex items-center gap-3">
+                  <Calculator className="w-6 h-6 text-[#006B3F]" />
+                  <div>
+                    <div className="font-bold text-sm">Mid-Sem Exams</div>
+                    <div className="text-xs text-slate-500">Exam portal &amp; auto-grading</div>
+                  </div>
                 </div>
+                {notifications.midsem > 0 && (
+                  <span className="px-2 py-0.5 rounded-full bg-red-600 text-white text-[11px] font-bold">
+                    {notifications.midsem}
+                  </span>
+                )}
               </button>
 
               <button
