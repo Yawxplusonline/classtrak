@@ -88,6 +88,8 @@ export default function ClassTraKApp() {
   const [manualKey, setManualKey] = useState('Option A');
   const [selectedUniversity, setSelectedUniversity] = useState(GHANA_UNIVERSITIES[0]);
   const [selectedCampus, setSelectedCampus] = useState('Kumasi Campus');
+  const [lecLevel, setLecLevel] = useState('100');
+  const [lecClassLetter, setLecClassLetter] = useState('E');
   const [groupMembers, setGroupMembers] = useState('UCC/2024/001, UCC/2024/002, UCC/2024/003');
   const [broadcastInput, setBroadcastInput] = useState('');
   const [broadcastsList, setBroadcastsList] = useState<string[]>([
@@ -1225,43 +1227,46 @@ export default function ClassTraKApp() {
                   <>
                     <div>
                       <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                        Classes Teaching (Select / Add)
+                        Classes Teaching (Select Level 100–400 &amp; Class A–Z)
                       </label>
-                      <div className="flex flex-wrap gap-2">
-                        {[
-                          'ITE L100 E Class',
-                          'ITE L100 A Class',
-                          'ITE L100 B Class',
-                          'ITE L200 A Class',
-                          'BSc IT L200 B Class',
-                          'BSc CS L300 A Class',
-                        ].map((cls) => {
-                          const selectedList = lecturerClasses
-                            .split(',')
-                            .map((s) => s.trim())
-                            .filter(Boolean);
-                          const active = selectedList.includes(cls);
-                          return (
-                            <button
-                              key={cls}
-                              type="button"
-                              onClick={() => {
-                                const next = active
-                                  ? selectedList.filter((c) => c !== cls)
-                                  : [...selectedList, cls];
-                                setLecturerClasses(next.join(', '));
-                              }}
-                              className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition cursor-pointer ${
-                                active
-                                  ? 'bg-[#146B3A] text-white border-[#146B3A]'
-                                  : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
-                              }`}
-                            >
-                              {active ? '✓ ' : '+ '}
-                              {cls}
-                            </button>
-                          );
-                        })}
+                      <div className="grid grid-cols-3 gap-2 mb-2">
+                        <select
+                          value={lecLevel}
+                          onChange={(e) => setLecLevel(e.target.value)}
+                          className="p-2.5 rounded-xl border border-slate-200 bg-white text-xs font-bold"
+                        >
+                          {['100', '200', '300', '400'].map((lvl) => (
+                            <option key={lvl} value={lvl}>Level {lvl}</option>
+                          ))}
+                        </select>
+                        <select
+                          value={lecClassLetter}
+                          onChange={(e) => setLecClassLetter(e.target.value)}
+                          className="p-2.5 rounded-xl border border-slate-200 bg-white text-xs font-bold"
+                        >
+                          {'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map((ch) => (
+                            <option key={ch} value={ch}>Class {ch}</option>
+                          ))}
+                        </select>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const item = `${user.programme ?? 'ITE'} L${lecLevel} ${lecClassLetter} Class`;
+                            const existing = lecturerClasses
+                              .split(',')
+                              .map((s) => s.trim())
+                              .filter(Boolean);
+                            if (!existing.includes(item)) {
+                              setLecturerClasses([...existing, item].join(', '));
+                            }
+                          }}
+                          className="px-3 py-2 rounded-xl bg-[#146B3A] text-white text-xs font-bold cursor-pointer"
+                        >
+                          + Add Class
+                        </button>
+                      </div>
+                      <div className="p-2.5 rounded-xl bg-slate-50 border text-xs text-slate-700 font-medium">
+                        Selected: {lecturerClasses || 'None'}
                       </div>
                     </div>
                     <div>
