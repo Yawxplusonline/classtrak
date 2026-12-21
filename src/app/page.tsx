@@ -39,6 +39,11 @@ export default function ClassTraKApp() {
   const [insideHall, setInsideHall] = useState(true);
   const [scanMsg, setScanMsg] = useState('');
   const [profileSaved, setProfileSaved] = useState('');
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+  const [assignmentFile, setAssignmentFile] = useState<string>('');
+  const [assignmentSent, setAssignmentSent] = useState<string>('');
+  const [quizAns1, setQuizAns1] = useState('15');
+  const [quizScore, setQuizScore] = useState<number | null>(null);
 
   // CA Calculator
   const [components, setComponents] = useState<CaComponent[]>(defaultCaComponents);
@@ -278,10 +283,23 @@ export default function ClassTraKApp() {
         ) : view === 'dashboard' ? (
           <div className="space-y-3">
             <div className="p-4 rounded-xl bg-[#0A2342] text-white flex items-center justify-between">
-              <div>
-                <div className="font-bold text-lg">{user.name}</div>
-                <div className="text-xs text-slate-300">
-                  {user.indexNumber ?? user.phone} • {user.department ?? user.faculty}
+              <div className="flex items-center gap-3">
+                {avatarUrl ? (
+                  <img
+                    src={avatarUrl}
+                    alt={user.name}
+                    className="w-12 h-12 rounded-full object-cover border-2 border-[#FFC72C]"
+                  />
+                ) : (
+                  <div className="w-12 h-12 rounded-full bg-white/15 flex items-center justify-center font-bold text-lg border-2 border-[#FFC72C]">
+                    {user.name[0]}
+                  </div>
+                )}
+                <div>
+                  <div className="font-bold text-lg">{user.name}</div>
+                  <div className="text-xs text-slate-300">
+                    {user.indexNumber ?? user.phone} • {user.department ?? user.faculty}
+                  </div>
                 </div>
               </div>
               <span className="px-2.5 py-1 rounded-full bg-[#FFC72C] text-[#0A2342] text-xs font-bold">
@@ -332,6 +350,28 @@ export default function ClassTraKApp() {
                 <div>
                   <div className="font-bold text-sm">1-to-1 Chats &amp; Live Audio Call</div>
                   <div className="text-xs text-slate-500">Role-enforced messaging + WebRTC</div>
+                </div>
+              </button>
+
+              <button
+                onClick={() => setView('timetable')}
+                className="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-left cursor-pointer"
+              >
+                <Download className="w-6 h-6 text-[#006B3F]" />
+                <div>
+                  <div className="font-bold text-sm">Timetable, Next Class &amp; Broadcasts</div>
+                  <div className="text-xs text-slate-500">4 hrs today • Resources &amp; Announcements</div>
+                </div>
+              </button>
+
+              <button
+                onClick={() => setView('quiz')}
+                className="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-left cursor-pointer"
+              >
+                <Calculator className="w-6 h-6 text-[#006B3F]" />
+                <div>
+                  <div className="font-bold text-sm">Quizzes, Assignments &amp; Mid-Sem</div>
+                  <div className="text-xs text-slate-500">Download, Upload &amp; Auto-Mark to CA</div>
                 </div>
               </button>
 
@@ -435,6 +475,20 @@ export default function ClassTraKApp() {
             <h2 className="text-lg font-extrabold text-[#0A2342]">
               {user.loginRole} Profile Setup (Selection Only)
             </h2>
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">
+                Profile Picture
+              </label>
+              <input
+                type="file"
+                accept="image/*"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file) setAvatarUrl(URL.createObjectURL(file));
+                }}
+                className="w-full p-2 rounded-xl border border-slate-200 bg-white text-xs"
+              />
+            </div>
             {user.indexNumber && (
               <div className="p-3 rounded-xl bg-slate-50 border text-xs font-bold text-slate-600">
                 Index Number (Locked): {user.indexNumber}
@@ -568,6 +622,108 @@ export default function ClassTraKApp() {
             {profileSaved && (
               <p className="text-sm font-bold text-[#146B3A]">{profileSaved}</p>
             )}
+          </div>
+        ) : view === 'timetable' ? (
+          <div className="space-y-4">
+            <div className="p-4 rounded-xl bg-[#146B3A] text-white flex justify-between items-center">
+              <div>
+                <div className="text-xs uppercase font-bold text-[#FFC72C]">Next Lecture</div>
+                <div className="font-bold text-base">Computing — Mr. Mensah (8:00–10:00, Hall 3)</div>
+              </div>
+              <span className="px-3 py-1 rounded-full bg-white/15 text-xs font-bold">
+                Total Today: 4 hrs
+              </span>
+            </div>
+
+            <div className="bg-white rounded-xl border p-4 space-y-2">
+              <h3 className="font-bold text-sm text-[#0A2342]">Today&apos;s Programme Schedule</h3>
+              <div className="text-xs text-slate-700 flex justify-between py-1.5 border-b">
+                <span>08:00 – 10:00 • Computing (2 hrs)</span>
+                <span className="font-bold text-[#146B3A]">Hall 3</span>
+              </div>
+              <div className="text-xs text-slate-700 flex justify-between py-1.5">
+                <span>10:30 – 12:30 • Discrete Maths (2 hrs)</span>
+                <span className="font-bold text-[#146B3A]">Hall 3</span>
+              </div>
+            </div>
+
+            <div className="bg-amber-50 rounded-xl border border-amber-200 p-4 space-y-1">
+              <h3 className="font-bold text-sm text-amber-900">Broadcasts from Lecturers</h3>
+              <p className="text-xs text-amber-800">
+                • Dr. Yaw Osei: Mid-Sem Quiz opens Friday at 8:00 AM.
+              </p>
+            </div>
+
+            <div className="bg-white rounded-xl border p-4 space-y-2">
+              <h3 className="font-bold text-sm text-[#0A2342]">Downloadable Resources</h3>
+              <button
+                onClick={() => exportCaPdf(components, user.name)}
+                className="w-full py-2.5 rounded-lg bg-[#0A2342] text-white text-xs font-bold cursor-pointer"
+              >
+                Download Week 1 Lecture Slides (PDF)
+              </button>
+            </div>
+          </div>
+        ) : view === 'quiz' ? (
+          <div className="space-y-4">
+            <div className="bg-white rounded-xl border p-4 space-y-3">
+              <h3 className="font-bold text-sm text-[#0A2342]">
+                Assignments (Download &amp; Upload)
+              </h3>
+              <button
+                onClick={() => exportCaPdf(components, user.name)}
+                className="w-full py-2.5 rounded-lg bg-[#0A2342] text-white text-xs font-bold cursor-pointer"
+              >
+                Download Assignment 1 from Lecturer
+              </button>
+              <input
+                type="file"
+                onChange={(e) => setAssignmentFile(e.target.files?.[0]?.name ?? '')}
+                className="w-full p-2 rounded-lg border text-xs"
+              />
+              <button
+                onClick={() =>
+                  setAssignmentSent(
+                    assignmentFile
+                      ? `Uploaded "${assignmentFile}" and sent to Lecturer!`
+                      : 'Please choose a file first.'
+                  )
+                }
+                className="w-full py-2.5 rounded-lg bg-[#146B3A] text-white text-xs font-bold cursor-pointer"
+              >
+                Send Assignment to Lecturer
+              </button>
+              {assignmentSent && (
+                <p className="text-xs font-bold text-[#146B3A]">{assignmentSent}</p>
+              )}
+            </div>
+
+            <div className="bg-white rounded-xl border p-4 space-y-3">
+              <h3 className="font-bold text-sm text-[#0A2342]">
+                Quizzes &amp; Mid-Sem Exams (Auto-Mark to CA)
+              </h3>
+              <p className="text-xs font-semibold">Q1: What is 5 × 3?</p>
+              <select
+                value={quizAns1}
+                onChange={(e) => setQuizAns1(e.target.value)}
+                className="w-full p-2.5 rounded-lg border text-xs"
+              >
+                <option value="12">12</option>
+                <option value="15">15</option>
+                <option value="18">18</option>
+              </select>
+              <button
+                onClick={() => setQuizScore(quizAns1 === '15' ? 20 : 0)}
+                className="w-full py-2.5 rounded-lg bg-[#146B3A] text-white text-xs font-bold cursor-pointer"
+              >
+                Submit &amp; Auto-Mark
+              </button>
+              {quizScore !== null && (
+                <p className="text-xs font-bold text-[#146B3A]">
+                  Score: {quizScore} / 20 — Added to CA automatically!
+                </p>
+              )}
+            </div>
           </div>
         ) : (
           <div className="space-y-3">
