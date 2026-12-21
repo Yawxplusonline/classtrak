@@ -1210,22 +1210,45 @@ export default function ClassTraKApp() {
                 {user.loginRole === 'Lecturer' && (
                   <>
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">
-                        Classes Teaching
+                      <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                        Classes Teaching (Select / Add)
                       </label>
-                      <select
-                        value={lecturerClasses}
-                        onChange={(e) => setLecturerClasses(e.target.value)}
-                        className="w-full p-3 rounded-xl border border-slate-200 bg-white"
-                      >
-                        <option value="ITE L100 E Class, ITE L100 A Class">
-                          ITE L100 E Class, ITE L100 A Class
-                        </option>
-                        <option value="BSc IT L200 B Class, BSc IT L200 C Class">
-                          BSc IT L200 B Class, BSc IT L200 C Class
-                        </option>
-                        <option value="BSc CS L300 A Class">BSc CS L300 A Class</option>
-                      </select>
+                      <div className="flex flex-wrap gap-2">
+                        {[
+                          'ITE L100 E Class',
+                          'ITE L100 A Class',
+                          'ITE L100 B Class',
+                          'ITE L200 A Class',
+                          'BSc IT L200 B Class',
+                          'BSc CS L300 A Class',
+                        ].map((cls) => {
+                          const selectedList = lecturerClasses
+                            .split(',')
+                            .map((s) => s.trim())
+                            .filter(Boolean);
+                          const active = selectedList.includes(cls);
+                          return (
+                            <button
+                              key={cls}
+                              type="button"
+                              onClick={() => {
+                                const next = active
+                                  ? selectedList.filter((c) => c !== cls)
+                                  : [...selectedList, cls];
+                                setLecturerClasses(next.join(', '));
+                              }}
+                              className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition cursor-pointer ${
+                                active
+                                  ? 'bg-[#146B3A] text-white border-[#146B3A]'
+                                  : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
+                              }`}
+                            >
+                              {active ? '✓ ' : '+ '}
+                              {cls}
+                            </button>
+                          );
+                        })}
+                      </div>
                     </div>
                     <div>
                       <label className="block text-xs font-bold text-slate-700 mb-1">
