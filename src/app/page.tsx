@@ -98,7 +98,7 @@ export default function ClassTraKApp() {
   const [uploadedResource, setUploadedResource] = useState('');
   const [manualCaOverride, setManualCaOverride] = useState<string>('');
   const [lecturerClasses, setLecturerClasses] = useState('');
-  const [semester, setSemester] = useState<'Semester 1' | 'Semester 2'>('Semester 1');
+  const [semester, setSemester] = useState<'Semester 1' | 'Semester 2' | ''>('');
   const [qrDurationMins, setQrDurationMins] = useState(10);
   const [presentStudents, setPresentStudents] = useState<AppUser[]>([DEMO_USERS[0], DEMO_USERS[1]]);
   const [absentStudents, setAbsentStudents] = useState<AppUser[]>([DEMO_USERS[2]]);
@@ -599,7 +599,7 @@ export default function ClassTraKApp() {
                     : '0 Students'}
                 </div>
                 <div>
-                  <span className="font-bold">Semester:</span> {semester}
+                  <span className="font-bold">Semester:</span> {semester || 'None selected yet'}
                 </div>
               </div>
             )}
@@ -1298,9 +1298,10 @@ export default function ClassTraKApp() {
                       </label>
                       <select
                         value={semester}
-                        onChange={(e) => setSemester(e.target.value as 'Semester 1' | 'Semester 2')}
+                        onChange={(e) => setSemester(e.target.value as 'Semester 1' | 'Semester 2' | '')}
                         className="w-full p-3 rounded-xl border border-slate-200 bg-white"
                       >
+                        <option value="">-- Select --</option>
                         <option value="Semester 1">Semester 1</option>
                         <option value="Semester 2">Semester 2</option>
                       </select>
@@ -1359,7 +1360,7 @@ export default function ClassTraKApp() {
                     : '0 Students'}
                 </div>
                 <div>
-                  <span className="font-bold">Semester:</span> {semester}
+                  <span className="font-bold">Semester:</span> {semester || 'None selected yet'}
                 </div>
               </div>
             )}
