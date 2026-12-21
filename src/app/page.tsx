@@ -70,15 +70,7 @@ export default function ClassTraKApp() {
   const [aiFlagMsg, setAiFlagMsg] = useState('');
   const [mountedQuestions, setMountedQuestions] = useState<
     { id: string; prompt: string; options: string[]; answerKey: string }[]
-  >([
-    { id: 'q1', prompt: 'What is 5 × 3?', options: ['12', '15', '18'], answerKey: '15' },
-    {
-      id: 'q2',
-      prompt: 'What does RFID stand for?',
-      options: ['Radio Frequency Identification', 'Radio Fast ID', 'Remote File ID'],
-      answerKey: 'Radio Frequency Identification',
-    },
-  ]);
+  >([]);
   const [studentAnswers, setStudentAnswers] = useState<Record<string, string>>({});
   const [manualPrompt, setManualPrompt] = useState('');
   const [manualOptions, setManualOptions] = useState('Option A, Option B, Option C, Option D');
