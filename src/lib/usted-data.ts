@@ -253,3 +253,31 @@ export function generateProgrammeQuestions(programme: string, count: number): Ge
     };
   });
 }
+
+export const GHANA_UNIVERSITIES = [
+  'Akenten Appiah-Menka University of Skills Training and Entrepreneurial Development (USTED)',
+  'University of Ghana (UG)',
+  'Kwame Nkrumah University of Science and Technology (KNUST)',
+  'University of Cape Coast (UCC)',
+  'University of Education, Winneba (UEW)',
+  'University for Development Studies (UDS)',
+  'University of Health and Allied Sciences (UHAS)',
+  'University of Mines and Technology (UMaT)',
+  'University of Energy and Natural Resources (UENR)',
+  'Ghana Institute of Management and Public Administration (GIMPA)',
+  'University of Professional Studies, Accra (UPSA)',
+  'Accra Technical University (ATU)',
+  'Kumasi Technical University (KsTU)',
+  'Takoradi Technical University (TTU)',
+  'Cape Coast Technical University (CCTU)',
+  'Tamale Technical University (TaTU)',
+  'Ho Technical University (HTU)',
+  'Koforidua Technical University (KTU)',
+  'Sunyani Technical University (STU)',
+  'Ashesi University',
+  'Central University',
+  'Valley View University',
+  'Pentecost University',
+  'Wisconsin International University College',
+  'Academic City University College',
+];

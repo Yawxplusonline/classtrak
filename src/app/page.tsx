@@ -16,7 +16,12 @@ import {
 } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { authenticateUser, DEMO_USERS, LOGIN_ROLES, registerUser } from '@/lib/auth';
-import { generateProgrammeQuestions, USTED_ALL_PROGRAMMES, USTED_FACULTIES } from '@/lib/usted-data';
+import {
+  generateProgrammeQuestions,
+  GHANA_UNIVERSITIES,
+  USTED_ALL_PROGRAMMES,
+  USTED_FACULTIES,
+} from '@/lib/usted-data';
 import { calculateFinalCa, defaultCaComponents } from '@/lib/ca-calculator';
 import { canStartChat } from '@/lib/chat-permissions';
 import { exportCaExcel, exportCaPdf, exportCaWord } from '@/lib/exports';
@@ -1082,6 +1087,19 @@ export default function ClassTraKApp() {
                 Index Number (Locked): {user.indexNumber}
               </div>
             )}
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">
+                University (Ghana)
+              </label>
+              <select
+                defaultValue={GHANA_UNIVERSITIES[0]}
+                className="w-full p-3 rounded-xl border border-slate-200 bg-white"
+              >
+                {GHANA_UNIVERSITIES.map((u) => (
+                  <option key={u} value={u}>{u}</option>
+                ))}
+              </select>
+            </div>
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1">Programme</label>
               <select
