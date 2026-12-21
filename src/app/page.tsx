@@ -671,14 +671,14 @@ export default function ClassTraKApp() {
                 <ShieldAlert className="w-5 h-5" />
                 GPS Outside Hall — Attendance blocked &amp; flagged.
               </div>
-            ) : (
+            ) : user.loginRole === 'Lecturer' ? (
               <div className="p-6 rounded-2xl bg-white border-2 border-[#0A2342] flex flex-col items-center gap-3 shadow">
                 <QRCodeSVG value={qrToken} size={220} level="H" />
                 <div className="text-xs font-mono font-bold text-[#0A2342]">
                   Rotating every 3s • Token: {qrToken}
                 </div>
               </div>
-            )}
+            ) : null}
             {user.loginRole === 'Student' && (
               <div className="space-y-3">
                 <button
