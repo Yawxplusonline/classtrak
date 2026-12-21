@@ -586,8 +586,8 @@ export default function ClassTraKApp() {
               <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-[#146B3A] space-y-1">
                 <div><span className="font-bold">Name:</span> {user.name}</div>
                 <div><span className="font-bold">Phone Number:</span> {user.phone}</div>
-                <div><span className="font-bold">Course Teaching:</span> {user.programme ?? 'Database Management'}</div>
-                <div><span className="font-bold">Faculty:</span> {user.faculty ?? 'Faculty of Applied Sciences and Mathematics Education (FASME)'}</div>
+                <div><span className="font-bold">Course Teaching:</span> {user.programme || 'None selected yet'}</div>
+                <div><span className="font-bold">Faculty:</span> {user.faculty || 'None selected yet'}</div>
                 <div>
                   <span className="font-bold">Classes Teaching:</span>{' '}
                   {lecturerClasses || 'None selected yet'}
@@ -1174,13 +1174,11 @@ export default function ClassTraKApp() {
                 {user.loginRole === 'Lecturer' ? 'Course / Subject Taught' : 'Programme'}
               </label>
               <select
-                value={
-                  user.programme ??
-                  (user.loginRole === 'Lecturer' ? LECTURER_COURSES[0] : USTED_ALL_PROGRAMMES[0])
-                }
+                value={user.programme ?? ''}
                 onChange={(e) => setUser({ ...user, programme: e.target.value })}
                 className="w-full p-3 rounded-xl border border-slate-200 bg-white"
               >
+                <option value="">-- Select --</option>
                 {(user.loginRole === 'Lecturer' ? LECTURER_COURSES : USTED_ALL_PROGRAMMES).map(
                   (p) => (
                     <option key={p} value={p}>{p}</option>
@@ -1319,10 +1317,11 @@ export default function ClassTraKApp() {
                   <div>
                     <label className="block text-xs font-bold text-slate-700 mb-1">Faculty</label>
                     <select
-                      value={user.faculty ?? Object.keys(USTED_FACULTIES)[0]}
+                      value={user.faculty ?? ''}
                       onChange={(e) => setUser({ ...user, faculty: e.target.value })}
                       className="w-full p-3 rounded-xl border border-slate-200 bg-white"
                     >
+                      <option value="">-- Select --</option>
                       {Object.keys(USTED_FACULTIES).map((f) => (
                         <option key={f} value={f}>{f}</option>
                       ))}
@@ -1347,8 +1346,8 @@ export default function ClassTraKApp() {
               <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-[#146B3A] space-y-1">
                 <div><span className="font-bold">Name:</span> {user.name}</div>
                 <div><span className="font-bold">Phone Number:</span> {user.phone}</div>
-                <div><span className="font-bold">Course Teaching:</span> {user.programme ?? 'Database Management'}</div>
-                <div><span className="font-bold">Faculty:</span> {user.faculty ?? 'Faculty of Applied Sciences and Mathematics Education (FASME)'}</div>
+                <div><span className="font-bold">Course Teaching:</span> {user.programme || 'None selected yet'}</div>
+                <div><span className="font-bold">Faculty:</span> {user.faculty || 'None selected yet'}</div>
                 <div>
                   <span className="font-bold">Classes Teaching:</span>{' '}
                   {lecturerClasses || 'None selected yet'}
