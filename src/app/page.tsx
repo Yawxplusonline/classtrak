@@ -58,8 +58,23 @@ export default function ClassTraKApp() {
   const [quizAns1, setQuizAns1] = useState('15');
   const [quizScore, setQuizScore] = useState<number | null>(null);
 
-  // CA Calculator
-  const [components, setComponents] = useState<CaComponent[]>(defaultCaComponents);
+  // CA Calculator (per-course / per-lecturer)
+  const courses = [
+    'ITE 101 — Computing (Dr. Yaw Osei)',
+    'ITE 102 — Discrete Maths (Madam Owusu)',
+    'ITE 103 — Communication Skills (Mr. Boateng)',
+    'ITE 104 — Digital Logic (Dr. Mensah)',
+    'ITE 105 — Database Systems (Prof. Danso)',
+    'ITE 106 — Web Technologies (Mr. Appiah)',
+    'ITE 107 — Operating Systems (Dr. Kofi)',
+  ];
+  const [selectedCourse, setSelectedCourse] = useState(courses[0]);
+  const [caByCourse, setCaByCourse] = useState<Record<string, CaComponent[]>>(() =>
+    Object.fromEntries(courses.map((c) => [c, defaultCaComponents()]))
+  );
+  const components = caByCourse[selectedCourse] ?? defaultCaComponents();
+  const setComponents = (next: CaComponent[]) =>
+    setCaByCourse((prev) => ({ ...prev, [selectedCourse]: next }));
   const finalCa = calculateFinalCa(components);
 
   // Chat & WebRTC Audio Call
@@ -489,8 +504,22 @@ export default function ClassTraKApp() {
           </div>
         ) : view === 'ca' ? (
           <div className="space-y-3">
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">
+                Select Course / Lecturer (Separate CA per Lecturer)
+              </label>
+              <select
+                value={selectedCourse}
+                onChange={(e) => setSelectedCourse(e.target.value)}
+                className="w-full p-3 rounded-xl border border-slate-200 bg-white font-semibold text-sm text-[#0A2342]"
+              >
+                {courses.map((c) => (
+                  <option key={c} value={c}>{c}</option>
+                ))}
+              </select>
+            </div>
             <div className="p-4 rounded-xl bg-[#0A2342] text-white flex justify-between items-center">
-              <span className="font-semibold">Final Live CA</span>
+              <span className="font-semibold text-sm">{selectedCourse}</span>
               <span className="text-2xl font-bold text-[#FFC72C]">{finalCa} / 40</span>
             </div>
             {components.map((c, idx) => (
