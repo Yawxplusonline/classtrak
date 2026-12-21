@@ -144,6 +144,46 @@ export default function ClassTraKApp() {
   const [isRecordingPtt, setIsRecordingPtt] = useState(false);
 
   useEffect(() => {
+    if (view !== 'qr' || user?.loginRole !== 'Student') return;
+    let activeStream: MediaStream | null = null;
+    let cancelled = false;
+
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          if (!cancelled) {
+            setGpsCoords(`${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)}`);
+          }
+        },
+        () => {
+          if (!cancelled) setGpsCoords('GPS permission denied');
+        }
+      );
+    }
+
+    navigator.mediaDevices
+      ?.getUserMedia({ video: { facingMode: 'environment' } })
+      .then((stream) => {
+        if (cancelled) {
+          stream.getTracks().forEach((t) => t.stop());
+          return;
+        }
+        activeStream = stream;
+        setCameraActive(true);
+        if (videoRef.current) videoRef.current.srcObject = stream;
+      })
+      .catch(() => {
+        if (!cancelled) setScanMsg('Camera permission denied or unavailable.');
+      });
+
+    return () => {
+      cancelled = true;
+      activeStream?.getTracks().forEach((t) => t.stop());
+      setCameraActive(false);
+    };
+  }, [view, user?.loginRole]);
+
+  useEffect(() => {
     if (!examActive) return;
     const t = setTimeout(() => {
       if (timeLeftSec <= 1) {
@@ -156,6 +196,46 @@ export default function ClassTraKApp() {
     }, 1000);
     return () => clearTimeout(t);
   }, [examActive, timeLeftSec, quizAns1, lecturerKey]);
+
+  useEffect(() => {
+    if (view !== 'qr' || user?.loginRole !== 'Student') return;
+    let activeStream: MediaStream | null = null;
+    let cancelled = false;
+
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          if (!cancelled) {
+            setGpsCoords(`${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)}`);
+          }
+        },
+        () => {
+          if (!cancelled) setGpsCoords('GPS permission denied');
+        }
+      );
+    }
+
+    navigator.mediaDevices
+      ?.getUserMedia({ video: { facingMode: 'environment' } })
+      .then((stream) => {
+        if (cancelled) {
+          stream.getTracks().forEach((t) => t.stop());
+          return;
+        }
+        activeStream = stream;
+        setCameraActive(true);
+        if (videoRef.current) videoRef.current.srcObject = stream;
+      })
+      .catch(() => {
+        if (!cancelled) setScanMsg('Camera permission denied or unavailable.');
+      });
+
+    return () => {
+      cancelled = true;
+      activeStream?.getTracks().forEach((t) => t.stop());
+      setCameraActive(false);
+    };
+  }, [view, user?.loginRole]);
 
   useEffect(() => {
     if (!examActive) return;
