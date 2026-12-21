@@ -1604,12 +1604,24 @@ export default function ClassTraKApp() {
               return (
                 <div
                   key={target.id}
-                  className="p-3 rounded-xl border flex items-center justify-between"
+                  className="p-3 rounded-xl border flex items-center justify-between gap-3"
                 >
-                  <div>
-                    <div className="font-bold text-sm">{target.name}</div>
-                    <div className="text-xs text-slate-500">
-                      {target.profileRole ?? target.loginRole}
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-full bg-[#0A2342] text-[#FFC72C] flex items-center justify-center font-bold text-sm shrink-0 border-2 border-[#FFC72C]">
+                      {target.name[0]}
+                    </div>
+                    <div>
+                      <div className="font-bold text-sm text-[#0A2342]">{target.name}</div>
+                      <div className="text-xs text-slate-600 font-medium">
+                        {target.profileRole ?? target.loginRole} •{' '}
+                        {target.indexNumber ?? target.phone}
+                      </div>
+                      <div className="text-[11px] text-slate-400">
+                        {target.programme ? `${target.programme} ` : ''}
+                        {target.level ? `L${target.level} ` : ''}
+                        {target.classSection ? `${target.classSection} Class • ` : ''}
+                        {target.department ?? target.faculty}
+                      </div>
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
