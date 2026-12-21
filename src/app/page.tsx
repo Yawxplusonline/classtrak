@@ -1103,6 +1103,20 @@ export default function ClassTraKApp() {
                 className="w-full p-2 rounded-xl border border-slate-200 bg-white text-xs"
               />
             </div>
+            {user.loginRole !== 'Student' && (
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">Title</label>
+                <select
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  className="w-full p-3 rounded-xl border border-slate-200 bg-white"
+                >
+                  {['Mr.', 'Mrs.', 'Ms.', 'Dr.', 'PhD', 'Prof.'].map((t) => (
+                    <option key={t} value={t}>{t}</option>
+                  ))}
+                </select>
+              </div>
+            )}
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1">Full Name</label>
               <input
