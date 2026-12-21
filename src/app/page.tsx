@@ -19,6 +19,7 @@ import { authenticateUser, DEMO_USERS, LOGIN_ROLES, registerUser } from '@/lib/a
 import {
   generateProgrammeQuestions,
   GHANA_UNIVERSITIES,
+  UNIVERSITY_CAMPUSES,
   USTED_ALL_PROGRAMMES,
   USTED_FACULTIES,
 } from '@/lib/usted-data';
@@ -84,6 +85,8 @@ export default function ClassTraKApp() {
   const [manualPrompt, setManualPrompt] = useState('');
   const [manualOptions, setManualOptions] = useState('Option A, Option B, Option C, Option D');
   const [manualKey, setManualKey] = useState('Option A');
+  const [selectedUniversity, setSelectedUniversity] = useState(GHANA_UNIVERSITIES[0]);
+  const [selectedCampus, setSelectedCampus] = useState('Kumasi Campus');
   const [groupMembers, setGroupMembers] = useState('UCC/2024/001, UCC/2024/002, UCC/2024/003');
   const [broadcastInput, setBroadcastInput] = useState('');
   const [broadcastsList, setBroadcastsList] = useState<string[]>([
@@ -1092,11 +1095,28 @@ export default function ClassTraKApp() {
                 University (Ghana)
               </label>
               <select
-                defaultValue={GHANA_UNIVERSITIES[0]}
+                value={selectedUniversity}
+                onChange={(e) => {
+                  const uni = e.target.value;
+                  setSelectedUniversity(uni);
+                  setSelectedCampus((UNIVERSITY_CAMPUSES[uni] ?? ['Main Campus'])[0]);
+                }}
                 className="w-full p-3 rounded-xl border border-slate-200 bg-white"
               >
                 {GHANA_UNIVERSITIES.map((u) => (
                   <option key={u} value={u}>{u}</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">Campus</label>
+              <select
+                value={selectedCampus}
+                onChange={(e) => setSelectedCampus(e.target.value)}
+                className="w-full p-3 rounded-xl border border-slate-200 bg-white"
+              >
+                {(UNIVERSITY_CAMPUSES[selectedUniversity] ?? ['Main Campus']).map((c) => (
+                  <option key={c} value={c}>{c}</option>
                 ))}
               </select>
             </div>

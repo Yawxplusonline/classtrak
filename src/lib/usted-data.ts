@@ -281,3 +281,18 @@ export const GHANA_UNIVERSITIES = [
   'Wisconsin International University College',
   'Academic City University College',
 ];
+
+export const UNIVERSITY_CAMPUSES: Record<string, string[]> = {
+  'Akenten Appiah-Menka University of Skills Training and Entrepreneurial Development (USTED)': [
+    'Kumasi Campus',
+    'Asante Mampong Campus',
+  ],
+  'University of Ghana (UG)': ['Legon Campus', 'Korle-Bu Campus', 'Accra City Campus'],
+  'Kwame Nkrumah University of Science and Technology (KNUST)': ['Kumasi Main Campus', 'Obuasi Campus'],
+  'University of Cape Coast (UCC)': ['Cape Coast Main Campus'],
+  'University of Education, Winneba (UEW)': ['Winneba Campus', 'Ajumako Campus'],
+  'University for Development Studies (UDS)': ['Tamale Campus', 'Nyankpala Campus'],
+  'University of Health and Allied Sciences (UHAS)': ['Ho Campus', 'Hohoe Campus'],
+  'University of Mines and Technology (UMaT)': ['Tarkwa Campus', 'Essikado Campus'],
+  'University of Energy and Natural Resources (UENR)': ['Sunyani Campus', 'Dormaa Campus'],
+};
