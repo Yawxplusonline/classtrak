@@ -80,6 +80,9 @@ export default function ClassTraKApp() {
     },
   ]);
   const [studentAnswers, setStudentAnswers] = useState<Record<string, string>>({});
+  const [manualPrompt, setManualPrompt] = useState('');
+  const [manualOptions, setManualOptions] = useState('Option A, Option B, Option C, Option D');
+  const [manualKey, setManualKey] = useState('Option A');
   const [groupMembers, setGroupMembers] = useState('UCC/2024/001, UCC/2024/002, UCC/2024/003');
   const [broadcastInput, setBroadcastInput] = useState('');
   const [broadcastsList, setBroadcastsList] = useState<string[]>([
@@ -1482,22 +1485,79 @@ export default function ClassTraKApp() {
                     className="w-full p-2 rounded border bg-white text-xs"
                   />
                 </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    const prog = user.programme ?? 'ITE';
-                    const generated = Array.from({ length: questionCount }, (_, i) => ({
-                      id: `gen_${i + 1}`,
-                      prompt: `[${prog}] Question ${i + 1}: Core concept check #${i + 1}`,
-                      options: ['Option A', 'Option B', 'Option C', 'Option D'],
-                      answerKey: 'Option A',
-                    }));
-                    setMountedQuestions(generated);
-                  }}
-                  className="w-full py-2 rounded-lg bg-[#146B3A] text-white text-xs font-bold cursor-pointer"
-                >
-                  Generate {questionCount} Questions for {user.programme ?? 'ITE'}
-                </button>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const prog = user.programme ?? 'ITE';
+                      const generated = Array.from({ length: questionCount }, (_, i) => ({
+                        id: `gen_${i + 1}`,
+                        prompt: `[${prog}] Question ${i + 1}: Core concept check #${i + 1}`,
+                        options: ['Option A', 'Option B', 'Option C', 'Option D'],
+                        answerKey: 'Option A',
+                      }));
+                      setMountedQuestions(generated);
+                    }}
+                    className="flex-1 py-2 rounded-lg bg-[#146B3A] text-white text-xs font-bold cursor-pointer"
+                  >
+                    Generate {questionCount} Questions for {user.programme ?? 'ITE'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMountedQuestions([]);
+                      setStudentAnswers({});
+                    }}
+                    className="px-3 py-2 rounded-lg bg-red-600 text-white text-xs font-bold cursor-pointer"
+                  >
+                    Clear Questions
+                  </button>
+                </div>
+                <div className="pt-2 border-t space-y-2">
+                  <div className="text-[11px] font-bold text-slate-600">
+                    Add Manual Question (Works with Timer)
+                  </div>
+                  <input
+                    value={manualPrompt}
+                    onChange={(e) => setManualPrompt(e.target.value)}
+                    placeholder="Type question..."
+                    className="w-full p-2 rounded border bg-white text-xs"
+                  />
+                  <div className="grid grid-cols-2 gap-2">
+                    <input
+                      value={manualOptions}
+                      onChange={(e) => setManualOptions(e.target.value)}
+                      placeholder="Options (comma-separated)"
+                      className="w-full p-2 rounded border bg-white text-xs"
+                    />
+                    <input
+                      value={manualKey}
+                      onChange={(e) => setManualKey(e.target.value)}
+                      placeholder="Correct Answer"
+                      className="w-full p-2 rounded border bg-white text-xs"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!manualPrompt.trim()) return;
+                      const opts = manualOptions.split(',').map((o) => o.trim()).filter(Boolean);
+                      setMountedQuestions((prev) => [
+                        ...prev,
+                        {
+                          id: `man_${Date.now()}`,
+                          prompt: manualPrompt.trim(),
+                          options: opts.length ? opts : ['Option A', 'Option B'],
+                          answerKey: manualKey.trim() || opts[0] || 'Option A',
+                        },
+                      ]);
+                      setManualPrompt('');
+                    }}
+                    className="w-full py-2 rounded-lg bg-[#0A2342] text-white text-xs font-bold cursor-pointer"
+                  >
+                    Add Manual Question
+                  </button>
+                </div>
               </div>
             )}
 
