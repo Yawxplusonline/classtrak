@@ -296,3 +296,18 @@ export const UNIVERSITY_CAMPUSES: Record<string, string[]> = {
   'University of Mines and Technology (UMaT)': ['Tarkwa Campus', 'Essikado Campus'],
   'University of Energy and Natural Resources (UENR)': ['Sunyani Campus', 'Dormaa Campus'],
 };
+
+export const LECTURER_COURSES = [
+  'Database Management',
+  'Computer Networks',
+  'Software Engineering',
+  'Discrete Mathematics',
+  'Web Technologies',
+  'Operating Systems',
+  'Data Structures & Algorithms',
+  'Information Systems Security',
+  'Accounting Principles',
+  'Educational Leadership',
+  'Research Methods',
+  'Communication Skills',
+];

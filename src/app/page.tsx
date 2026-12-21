@@ -19,6 +19,7 @@ import { authenticateUser, DEMO_USERS, LOGIN_ROLES, registerUser } from '@/lib/a
 import {
   generateProgrammeQuestions,
   GHANA_UNIVERSITIES,
+  LECTURER_COURSES,
   UNIVERSITY_CAMPUSES,
   USTED_ALL_PROGRAMMES,
   USTED_FACULTIES,
@@ -1121,15 +1122,22 @@ export default function ClassTraKApp() {
               </select>
             </div>
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">Programme</label>
+              <label className="block text-xs font-bold text-slate-700 mb-1">
+                {user.loginRole === 'Lecturer' ? 'Course / Subject Taught' : 'Programme'}
+              </label>
               <select
-                value={user.programme ?? 'ITE'}
+                value={
+                  user.programme ??
+                  (user.loginRole === 'Lecturer' ? LECTURER_COURSES[0] : USTED_ALL_PROGRAMMES[0])
+                }
                 onChange={(e) => setUser({ ...user, programme: e.target.value })}
                 className="w-full p-3 rounded-xl border border-slate-200 bg-white"
               >
-                {USTED_ALL_PROGRAMMES.map((p) => (
-                  <option key={p} value={p}>{p}</option>
-                ))}
+                {(user.loginRole === 'Lecturer' ? LECTURER_COURSES : USTED_ALL_PROGRAMMES).map(
+                  (p) => (
+                    <option key={p} value={p}>{p}</option>
+                  )
+                )}
               </select>
             </div>
             {user.loginRole === 'Student' && (
