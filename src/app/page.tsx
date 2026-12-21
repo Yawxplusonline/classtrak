@@ -57,6 +57,12 @@ export default function ClassTraKApp() {
   const [assignmentSent, setAssignmentSent] = useState<string>('');
   const [quizAns1, setQuizAns1] = useState('15');
   const [quizScore, setQuizScore] = useState<number | null>(null);
+  const [groupMembers, setGroupMembers] = useState('UCC/2024/001, UCC/2024/002, UCC/2024/003');
+  const [broadcastInput, setBroadcastInput] = useState('');
+  const [broadcastsList, setBroadcastsList] = useState<string[]>([
+    'Dr. Yaw Osei: Mid-Sem Quiz opens Friday at 8:00 AM.',
+  ]);
+  const [uploadedResource, setUploadedResource] = useState('');
   const [notifications, setNotifications] = useState<Record<string, number>>({
     timetable: 1,
     nextclass: 1,
@@ -797,11 +803,44 @@ export default function ClassTraKApp() {
           </div>
         ) : view === 'broadcasts' ? (
           <div className="space-y-4">
+            {user.loginRole !== 'Student' && (
+              <div className="bg-white rounded-xl border p-4 space-y-3">
+                <h3 className="font-bold text-sm text-[#0A2342]">
+                  Send Broadcast &amp; Upload Resource
+                </h3>
+                <input
+                  value={broadcastInput}
+                  onChange={(e) => setBroadcastInput(e.target.value)}
+                  placeholder="Type broadcast message to students..."
+                  className="w-full p-2.5 rounded-lg border text-xs"
+                />
+                <button
+                  onClick={() => {
+                    if (!broadcastInput.trim()) return;
+                    setBroadcastsList((prev) => [`${user.name}: ${broadcastInput}`, ...prev]);
+                    setBroadcastInput('');
+                  }}
+                  className="w-full py-2.5 rounded-lg bg-[#146B3A] text-white text-xs font-bold cursor-pointer"
+                >
+                  Send Broadcast Message
+                </button>
+                <input
+                  type="file"
+                  onChange={(e) => setUploadedResource(e.target.files?.[0]?.name ?? '')}
+                  className="w-full p-2 rounded-lg border text-xs"
+                />
+                {uploadedResource && (
+                  <p className="text-xs font-bold text-[#146B3A]">
+                    Uploaded resource: {uploadedResource}
+                  </p>
+                )}
+              </div>
+            )}
             <div className="bg-amber-50 rounded-xl border border-amber-200 p-4 space-y-1">
               <h3 className="font-bold text-sm text-amber-900">Broadcast Messages</h3>
-              <p className="text-xs text-amber-800">
-                • Dr. Yaw Osei: Mid-Sem Quiz opens Friday at 8:00 AM.
-              </p>
+              {broadcastsList.map((b, i) => (
+                <p key={i} className="text-xs text-amber-800">• {b}</p>
+              ))}
             </div>
             <div className="bg-white rounded-xl border p-4 space-y-2">
               <h3 className="font-bold text-sm text-[#0A2342]">Downloadable Resources</h3>
@@ -816,30 +855,52 @@ export default function ClassTraKApp() {
         ) : view === 'assignments' ? (
           <div className="bg-white rounded-xl border p-4 space-y-3">
             <h3 className="font-bold text-sm text-[#0A2342]">
-              Assignments (Download &amp; Upload)
+              {user.loginRole === 'Lecturer'
+                ? 'Upload Assignment & Auto-Mark Individual / Group Submissions'
+                : 'Assignments (Download & Upload)'}
             </h3>
             <button
               onClick={() => exportCaPdf(components, user.name)}
               className="w-full py-2.5 rounded-lg bg-[#0A2342] text-white text-xs font-bold cursor-pointer"
             >
-              Download Assignment 1 from Lecturer
+              {user.loginRole === 'Lecturer'
+                ? 'Publish Assignment 1 to Students'
+                : 'Download Assignment 1 from Lecturer'}
             </button>
             <input
               type="file"
               onChange={(e) => setAssignmentFile(e.target.files?.[0]?.name ?? '')}
               className="w-full p-2 rounded-lg border text-xs"
             />
+            <div>
+              <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                Group Members (Names / Index Numbers — auto-grades all in CA)
+              </label>
+              <input
+                value={groupMembers}
+                onChange={(e) => setGroupMembers(e.target.value)}
+                className="w-full p-2 rounded-lg border text-xs"
+              />
+            </div>
             <button
-              onClick={() =>
+              onClick={() => {
+                if (!assignmentFile) {
+                  setAssignmentSent('Please choose a file first.');
+                  return;
+                }
+                const next = components.map((c) =>
+                  c.id === 'assign' ? { ...c, obtained: 19 } : c
+                );
+                setComponents(next);
                 setAssignmentSent(
-                  assignmentFile
-                    ? `Uploaded "${assignmentFile}" and sent to Lecturer!`
-                    : 'Please choose a file first.'
-                )
-              }
+                  `Auto-marked "${assignmentFile}" (19/20) & pushed to CA for: ${groupMembers}`
+                );
+              }}
               className="w-full py-2.5 rounded-lg bg-[#146B3A] text-white text-xs font-bold cursor-pointer"
             >
-              Send Assignment to Lecturer
+              {user.loginRole === 'Lecturer'
+                ? 'Auto-Mark & Push Group Grades to CA'
+                : 'Send Assignment (Auto-Mark & Push to CA)'}
             </button>
             {assignmentSent && (
               <p className="text-xs font-bold text-[#146B3A]">{assignmentSent}</p>
