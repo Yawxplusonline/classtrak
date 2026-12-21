@@ -595,8 +595,11 @@ export default function ClassTraKApp() {
                 <div>
                   <span className="font-bold">Auto-Totals:</span>{' '}
                   {lecturerClasses
-                    ? `120 Students (72 Male, 48 Female) • ${semester}`
-                    : `0 Students • ${semester}`}
+                    ? '120 Students (72 Male, 48 Female)'
+                    : '0 Students'}
+                </div>
+                <div>
+                  <span className="font-bold">Semester:</span> {semester}
                 </div>
               </div>
             )}
@@ -1339,8 +1342,11 @@ export default function ClassTraKApp() {
                 <div>
                   <span className="font-bold">Auto-Totals:</span>{' '}
                   {lecturerClasses
-                    ? `120 Students (72 Male, 48 Female) • ${semester}`
-                    : `0 Students • ${semester}`}
+                    ? '120 Students (72 Male, 48 Female)'
+                    : '0 Students'}
+                </div>
+                <div>
+                  <span className="font-bold">Semester:</span> {semester}
                 </div>
               </div>
             )}
