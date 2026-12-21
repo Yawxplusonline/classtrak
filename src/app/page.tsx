@@ -581,9 +581,13 @@ export default function ClassTraKApp() {
             </div>
 
             {user.loginRole === 'Lecturer' && (
-              <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-[#146B3A] space-y-1">
-                <div>Classes Teaching: {lecturerClasses}</div>
-                <div>Auto-Totals: 120 Students (72 Male, 48 Female) • {semester}</div>
+              <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-[#146B3A] space-y-1">
+                <div><span className="font-bold">Name:</span> {user.name}</div>
+                <div><span className="font-bold">Phone Number:</span> {user.phone}</div>
+                <div><span className="font-bold">Course Teaching:</span> {user.programme ?? 'Database Management'}</div>
+                <div><span className="font-bold">Faculty:</span> {user.faculty ?? 'Faculty of Applied Sciences and Mathematics Education (FASME)'}</div>
+                <div><span className="font-bold">Classes Teaching:</span> {lecturerClasses}</div>
+                <div><span className="font-bold">Auto-Totals:</span> 120 Students (72 Male, 48 Female) • {semester}</div>
               </div>
             )}
 
@@ -1272,9 +1276,13 @@ export default function ClassTraKApp() {
                   </div>
                 )}
                 {user.loginRole === 'Lecturer' && (
-              <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-[#146B3A] space-y-1">
-                <div>Classes Teaching: {lecturerClasses}</div>
-                <div>Auto-Totals: 120 Students (72 Male, 48 Female) • {semester}</div>
+              <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-[#146B3A] space-y-1">
+                <div><span className="font-bold">Name:</span> {user.name}</div>
+                <div><span className="font-bold">Phone Number:</span> {user.phone}</div>
+                <div><span className="font-bold">Course Teaching:</span> {user.programme ?? 'Database Management'}</div>
+                <div><span className="font-bold">Faculty:</span> {user.faculty ?? 'Faculty of Applied Sciences and Mathematics Education (FASME)'}</div>
+                <div><span className="font-bold">Classes Teaching:</span> {lecturerClasses}</div>
+                <div><span className="font-bold">Auto-Totals:</span> 120 Students (72 Male, 48 Female) • {semester}</div>
               </div>
             )}
 
