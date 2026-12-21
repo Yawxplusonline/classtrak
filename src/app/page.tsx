@@ -1282,7 +1282,8 @@ export default function ClassTraKApp() {
                     </div>
                   </>
                 )}
-                {(user.loginRole === 'Dean of Faculty' ||
+                {(user.loginRole === 'Lecturer' ||
+                  user.loginRole === 'Dean of Faculty' ||
                   user.loginRole === 'HOD' ||
                   user.loginRole === 'Department Admin / Secretary') && (
                   <div>
