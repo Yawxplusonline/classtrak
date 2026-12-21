@@ -233,6 +233,22 @@ export default function ClassTraKApp() {
                     ? 'QR Attendance'
                     : view === 'ca'
                     ? 'Continuous Assessment (CA / 40)'
+                    : view === 'quizzes'
+                    ? 'Quizzes'
+                    : view === 'assignments'
+                    ? 'Assignments'
+                    : view === 'midsem'
+                    ? 'Mid-Sem Exams'
+                    : view === 'timetable'
+                    ? 'Timetable'
+                    : view === 'nextclass'
+                    ? 'Next Class'
+                    : view === 'broadcasts'
+                    ? 'Broadcast Messages'
+                    : view === 'resources'
+                    ? 'Resources'
+                    : view === 'profile'
+                    ? 'Profile Setup'
                     : 'Chats & Call'}
                 </div>
               )}
