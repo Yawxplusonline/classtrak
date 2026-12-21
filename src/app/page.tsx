@@ -22,7 +22,19 @@ import { exportAttendanceExcel, exportAttendancePdf, exportAttendanceWord } from
 import { AppUser, CaComponent, LoginRole } from '@/lib/types';
 import { startAudioCall } from '@/lib/webrtc';
 
-type View = 'dashboard' | 'qr' | 'ca' | 'chat' | 'quiz' | 'timetable' | 'students' | 'profile';
+type View =
+  | 'dashboard'
+  | 'qr'
+  | 'ca'
+  | 'chat'
+  | 'quizzes'
+  | 'assignments'
+  | 'midsem'
+  | 'timetable'
+  | 'nextclass'
+  | 'broadcasts'
+  | 'students'
+  | 'profile';
 
 export default function ClassTraKApp() {
   const [authMode, setAuthMode] = useState<'login' | 'signup'>('login');
@@ -359,19 +371,63 @@ export default function ClassTraKApp() {
               >
                 <Download className="w-6 h-6 text-[#006B3F]" />
                 <div>
-                  <div className="font-bold text-sm">Timetable, Next Class &amp; Broadcasts</div>
-                  <div className="text-xs text-slate-500">4 hrs today • Resources &amp; Announcements</div>
+                  <div className="font-bold text-sm">Timetable</div>
+                  <div className="text-xs text-slate-500">Full week schedule &amp; 4 hrs today</div>
                 </div>
               </button>
 
               <button
-                onClick={() => setView('quiz')}
+                onClick={() => setView('nextclass')}
+                className="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-left cursor-pointer"
+              >
+                <QrCode className="w-6 h-6 text-[#006B3F]" />
+                <div>
+                  <div className="font-bold text-sm">Next Class</div>
+                  <div className="text-xs text-slate-500">Computing — 8:00–10:00, Hall 3</div>
+                </div>
+              </button>
+
+              <button
+                onClick={() => setView('broadcasts')}
+                className="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-left cursor-pointer"
+              >
+                <MessageSquare className="w-6 h-6 text-[#006B3F]" />
+                <div>
+                  <div className="font-bold text-sm">Broadcast Messages</div>
+                  <div className="text-xs text-slate-500">Announcements &amp; Resources</div>
+                </div>
+              </button>
+
+              <button
+                onClick={() => setView('quizzes')}
                 className="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-left cursor-pointer"
               >
                 <Calculator className="w-6 h-6 text-[#006B3F]" />
                 <div>
-                  <div className="font-bold text-sm">Quizzes, Assignments &amp; Mid-Sem</div>
-                  <div className="text-xs text-slate-500">Download, Upload &amp; Auto-Mark to CA</div>
+                  <div className="font-bold text-sm">Quizzes</div>
+                  <div className="text-xs text-slate-500">Auto-marked &amp; added to CA</div>
+                </div>
+              </button>
+
+              <button
+                onClick={() => setView('assignments')}
+                className="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-left cursor-pointer"
+              >
+                <Download className="w-6 h-6 text-[#006B3F]" />
+                <div>
+                  <div className="font-bold text-sm">Assignments</div>
+                  <div className="text-xs text-slate-500">Download &amp; Upload to Lecturer</div>
+                </div>
+              </button>
+
+              <button
+                onClick={() => setView('midsem')}
+                className="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-left cursor-pointer"
+              >
+                <Calculator className="w-6 h-6 text-[#006B3F]" />
+                <div>
+                  <div className="font-bold text-sm">Mid-Sem Exams</div>
+                  <div className="text-xs text-slate-500">Exam portal &amp; auto-grading</div>
                 </div>
               </button>
 
@@ -624,36 +680,33 @@ export default function ClassTraKApp() {
             )}
           </div>
         ) : view === 'timetable' ? (
+          <div className="bg-white rounded-xl border p-4 space-y-2">
+            <h3 className="font-bold text-sm text-[#0A2342]">
+              Timetable — Today&apos;s Programme Schedule (Total: 4 hrs)
+            </h3>
+            <div className="text-xs text-slate-700 flex justify-between py-1.5 border-b">
+              <span>08:00 – 10:00 • Computing (2 hrs)</span>
+              <span className="font-bold text-[#146B3A]">Hall 3</span>
+            </div>
+            <div className="text-xs text-slate-700 flex justify-between py-1.5">
+              <span>10:30 – 12:30 • Discrete Maths (2 hrs)</span>
+              <span className="font-bold text-[#146B3A]">Hall 3</span>
+            </div>
+          </div>
+        ) : view === 'nextclass' ? (
+          <div className="p-5 rounded-xl bg-[#146B3A] text-white space-y-1">
+            <div className="text-xs uppercase font-bold text-[#FFC72C]">Next Class to Attend</div>
+            <div className="font-bold text-lg">Computing — Dr. Yaw Osei</div>
+            <div className="text-xs text-emerald-100">08:00 – 10:00 • Lecture Hall 3</div>
+          </div>
+        ) : view === 'broadcasts' ? (
           <div className="space-y-4">
-            <div className="p-4 rounded-xl bg-[#146B3A] text-white flex justify-between items-center">
-              <div>
-                <div className="text-xs uppercase font-bold text-[#FFC72C]">Next Lecture</div>
-                <div className="font-bold text-base">Computing — Mr. Mensah (8:00–10:00, Hall 3)</div>
-              </div>
-              <span className="px-3 py-1 rounded-full bg-white/15 text-xs font-bold">
-                Total Today: 4 hrs
-              </span>
-            </div>
-
-            <div className="bg-white rounded-xl border p-4 space-y-2">
-              <h3 className="font-bold text-sm text-[#0A2342]">Today&apos;s Programme Schedule</h3>
-              <div className="text-xs text-slate-700 flex justify-between py-1.5 border-b">
-                <span>08:00 – 10:00 • Computing (2 hrs)</span>
-                <span className="font-bold text-[#146B3A]">Hall 3</span>
-              </div>
-              <div className="text-xs text-slate-700 flex justify-between py-1.5">
-                <span>10:30 – 12:30 • Discrete Maths (2 hrs)</span>
-                <span className="font-bold text-[#146B3A]">Hall 3</span>
-              </div>
-            </div>
-
             <div className="bg-amber-50 rounded-xl border border-amber-200 p-4 space-y-1">
-              <h3 className="font-bold text-sm text-amber-900">Broadcasts from Lecturers</h3>
+              <h3 className="font-bold text-sm text-amber-900">Broadcast Messages</h3>
               <p className="text-xs text-amber-800">
                 • Dr. Yaw Osei: Mid-Sem Quiz opens Friday at 8:00 AM.
               </p>
             </div>
-
             <div className="bg-white rounded-xl border p-4 space-y-2">
               <h3 className="font-bold text-sm text-[#0A2342]">Downloadable Resources</h3>
               <button
@@ -664,66 +717,64 @@ export default function ClassTraKApp() {
               </button>
             </div>
           </div>
-        ) : view === 'quiz' ? (
-          <div className="space-y-4">
-            <div className="bg-white rounded-xl border p-4 space-y-3">
-              <h3 className="font-bold text-sm text-[#0A2342]">
-                Assignments (Download &amp; Upload)
-              </h3>
-              <button
-                onClick={() => exportCaPdf(components, user.name)}
-                className="w-full py-2.5 rounded-lg bg-[#0A2342] text-white text-xs font-bold cursor-pointer"
-              >
-                Download Assignment 1 from Lecturer
-              </button>
-              <input
-                type="file"
-                onChange={(e) => setAssignmentFile(e.target.files?.[0]?.name ?? '')}
-                className="w-full p-2 rounded-lg border text-xs"
-              />
-              <button
-                onClick={() =>
-                  setAssignmentSent(
-                    assignmentFile
-                      ? `Uploaded "${assignmentFile}" and sent to Lecturer!`
-                      : 'Please choose a file first.'
-                  )
-                }
-                className="w-full py-2.5 rounded-lg bg-[#146B3A] text-white text-xs font-bold cursor-pointer"
-              >
-                Send Assignment to Lecturer
-              </button>
-              {assignmentSent && (
-                <p className="text-xs font-bold text-[#146B3A]">{assignmentSent}</p>
-              )}
-            </div>
-
-            <div className="bg-white rounded-xl border p-4 space-y-3">
-              <h3 className="font-bold text-sm text-[#0A2342]">
-                Quizzes &amp; Mid-Sem Exams (Auto-Mark to CA)
-              </h3>
-              <p className="text-xs font-semibold">Q1: What is 5 × 3?</p>
-              <select
-                value={quizAns1}
-                onChange={(e) => setQuizAns1(e.target.value)}
-                className="w-full p-2.5 rounded-lg border text-xs"
-              >
-                <option value="12">12</option>
-                <option value="15">15</option>
-                <option value="18">18</option>
-              </select>
-              <button
-                onClick={() => setQuizScore(quizAns1 === '15' ? 20 : 0)}
-                className="w-full py-2.5 rounded-lg bg-[#146B3A] text-white text-xs font-bold cursor-pointer"
-              >
-                Submit &amp; Auto-Mark
-              </button>
-              {quizScore !== null && (
-                <p className="text-xs font-bold text-[#146B3A]">
-                  Score: {quizScore} / 20 — Added to CA automatically!
-                </p>
-              )}
-            </div>
+        ) : view === 'assignments' ? (
+          <div className="bg-white rounded-xl border p-4 space-y-3">
+            <h3 className="font-bold text-sm text-[#0A2342]">
+              Assignments (Download &amp; Upload)
+            </h3>
+            <button
+              onClick={() => exportCaPdf(components, user.name)}
+              className="w-full py-2.5 rounded-lg bg-[#0A2342] text-white text-xs font-bold cursor-pointer"
+            >
+              Download Assignment 1 from Lecturer
+            </button>
+            <input
+              type="file"
+              onChange={(e) => setAssignmentFile(e.target.files?.[0]?.name ?? '')}
+              className="w-full p-2 rounded-lg border text-xs"
+            />
+            <button
+              onClick={() =>
+                setAssignmentSent(
+                  assignmentFile
+                    ? `Uploaded "${assignmentFile}" and sent to Lecturer!`
+                    : 'Please choose a file first.'
+                )
+              }
+              className="w-full py-2.5 rounded-lg bg-[#146B3A] text-white text-xs font-bold cursor-pointer"
+            >
+              Send Assignment to Lecturer
+            </button>
+            {assignmentSent && (
+              <p className="text-xs font-bold text-[#146B3A]">{assignmentSent}</p>
+            )}
+          </div>
+        ) : view === 'quizzes' || view === 'midsem' ? (
+          <div className="bg-white rounded-xl border p-4 space-y-3">
+            <h3 className="font-bold text-sm text-[#0A2342]">
+              {view === 'midsem' ? 'Mid-Sem Exam (Auto-Mark to CA)' : 'Quiz (Auto-Mark to CA)'}
+            </h3>
+            <p className="text-xs font-semibold">Q1: What is 5 × 3?</p>
+            <select
+              value={quizAns1}
+              onChange={(e) => setQuizAns1(e.target.value)}
+              className="w-full p-2.5 rounded-lg border text-xs"
+            >
+              <option value="12">12</option>
+              <option value="15">15</option>
+              <option value="18">18</option>
+            </select>
+            <button
+              onClick={() => setQuizScore(quizAns1 === '15' ? 20 : 0)}
+              className="w-full py-2.5 rounded-lg bg-[#146B3A] text-white text-xs font-bold cursor-pointer"
+            >
+              Submit &amp; Auto-Mark
+            </button>
+            {quizScore !== null && (
+              <p className="text-xs font-bold text-[#146B3A]">
+                Score: {quizScore} / 20 — Added to CA automatically!
+              </p>
+            )}
           </div>
         ) : (
           <div className="space-y-3">
