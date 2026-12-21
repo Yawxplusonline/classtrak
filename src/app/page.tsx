@@ -452,6 +452,52 @@ export default function ClassTraKApp() {
                 </div>
               </>
             )}
+            {user.loginRole !== 'Student' && (
+              <>
+                <div className="p-3 rounded-xl bg-slate-50 border text-xs font-bold text-slate-600">
+                  Phone Number: {user.phone ?? 'Not set'}
+                </div>
+                {user.loginRole === 'Lecturer' && (
+                  <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-[#146B3A]">
+                    Classes Taught: ITE L100 E Class • Auto-Totals: 120 Students (72 Male, 48 Female)
+                  </div>
+                )}
+                {(user.loginRole === 'Dean of Faculty' ||
+                  user.loginRole === 'HOD' ||
+                  user.loginRole === 'Department Admin / Secretary') && (
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">Faculty</label>
+                    <select
+                      value={user.faculty ?? 'Faculty of Science & Tech'}
+                      onChange={(e) => setUser({ ...user, faculty: e.target.value })}
+                      className="w-full p-3 rounded-xl border border-slate-200 bg-white"
+                    >
+                      <option value="Faculty of Science & Tech">Faculty of Science &amp; Tech</option>
+                      <option value="Faculty of Education">Faculty of Education</option>
+                    </select>
+                  </div>
+                )}
+                {(user.loginRole === 'HOD' ||
+                  user.loginRole === 'Department Admin / Secretary') && (
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">Department</label>
+                    <select
+                      value={user.department ?? 'Computer Science & IT'}
+                      onChange={(e) => setUser({ ...user, department: e.target.value })}
+                      className="w-full p-3 rounded-xl border border-slate-200 bg-white"
+                    >
+                      <option value="Computer Science & IT">Computer Science &amp; IT</option>
+                      <option value="Mathematics">Mathematics</option>
+                    </select>
+                  </div>
+                )}
+                {user.loginRole === 'Department Admin / Secretary' && (
+                  <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-900">
+                    Role (Fixed): Department Admin / Secretary
+                  </div>
+                )}
+              </>
+            )}
             <button
               onClick={() => setProfileSaved('Profile saved!')}
               className="w-full py-3 rounded-xl bg-[#146B3A] text-white font-bold cursor-pointer"
