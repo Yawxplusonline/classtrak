@@ -1,0 +1,252 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // =========================================================================
+    // DEFAULT DENY
+    // =========================================================================
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // =========================================================================
+    // HELPER FUNCTIONS
+    // =========================================================================
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Role helpers: prefer custom claims, fallback to user document loginRole
+    function getUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function getUserRole() {
+      return isAuthenticated()
+        ? (request.auth.token.keys().hasAny(['loginRole'])
+            ? request.auth.token.loginRole
+            : getUserData().loginRole)
+        : null;
+    }
+
+    function hasRole(role) {
+      return isAuthenticated() && getUserRole() == role;
+    }
+
+    function hasAnyRole(roles) {
+      return isAuthenticated() && getUserRole() in roles;
+    }
+
+    function isNonRepClassExec() {
+      return hasAnyRole([
+        'ec',
+        'gnatocRep',
+        'treasurer',
+        'organizer',
+        'pro',
+        'wocom',
+        'sportsGamesRep'
+      ]);
+    }
+
+    function isAcademicStaff() {
+      return hasAnyRole(['lecturer', 'hod', 'deanOfFaculty']);
+    }
+
+    // =========================================================================
+    // 1. USERS COLLECTION (users/{userId})
+    //    - Authenticated users can read
+    //    - Users can update their own profile, but cannot change
+    //      `indexNumber` or `loginRole`
+    // =========================================================================
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['indexNumber', 'loginRole'])
+        && data.indexNumber is string
+        && data.indexNumber.size() > 0
+        && data.indexNumber.size() <= 64
+        && data.loginRole is string
+        && data.loginRole.size() > 0
+        && data.loginRole.size() <= 64;
+    }
+
+    match /users/{userId} {
+      allow read: if isAuthenticated();
+
+      allow create: if isOwner(userId)
+        && isValidUserProfile(request.resource.data);
+
+      allow update: if isOwner(userId)
+        && isValidUserProfile(request.resource.data)
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny([
+          'indexNumber',
+          'loginRole'
+        ]);
+
+      allow delete: if false;
+    }
+
+    // =========================================================================
+    // 2. CA COLLECTION (ca/{caId})
+    //    - `departmentAdminSecretary` CANNOT create, update, or delete CA records
+    //    - Only `lecturer` can write CA
+    //    - `student`, `lecturer`, `hod`, `deanOfFaculty` can read
+    // =========================================================================
+    function isValidCaRecord(data) {
+      return data.keys().hasAll(['studentId', 'courseCode', 'score'])
+        && data.studentId is string
+        && data.studentId.size() > 0
+        && data.courseCode is string
+        && data.courseCode.size() > 0
+        && data.courseCode.size() <= 32
+        && (data.score is int || data.score is float)
+        && data.score >= 0
+        && data.score <= 100;
+    }
+
+    match /ca/{caId} {
+      allow read: if hasAnyRole(['student', 'lecturer', 'hod', 'deanOfFaculty']);
+
+      allow create: if hasRole('lecturer')
+        && !hasRole('departmentAdminSecretary')
+        && isValidCaRecord(request.resource.data);
+
+      allow update: if hasRole('lecturer')
+        && !hasRole('departmentAdminSecretary')
+        && isValidCaRecord(request.resource.data);
+
+      allow delete: if hasRole('lecturer')
+        && !hasRole('departmentAdminSecretary');
+    }
+
+    // =========================================================================
+    // 3. CHATS (chats/{chatId} and chats/{chatId}/messages/{msgId})
+    //    - 1-to-1 only (participants list of size 2)
+    //    - `ec` and other non-Rep Class Executives (`ec`, `gnatocRep`,
+    //      `treasurer`, `organizer`, `pro`, `wocom`, `sportsGamesRep`)
+    //      CANNOT initiate chats to `lecturer`, `hod`, or `deanOfFaculty`
+    // =========================================================================
+    function isChatParticipant(chatData) {
+      return isAuthenticated()
+        && chatData.participants is list
+        && chatData.participants.size() == 2
+        && request.auth.uid in chatData.participants;
+    }
+
+    function otherParticipantId(participants) {
+      return participants[0] == request.auth.uid
+        ? participants[1]
+        : participants[0];
+    }
+
+    function otherParticipantRole(participants) {
+      return get(/databases/$(database)/documents/users/$(otherParticipantId(participants))).data.loginRole;
+    }
+
+    function canInitiateChat(chatData) {
+      return isChatParticipant(chatData)
+        && chatData.participants[0] != chatData.participants[1]
+        && (
+          !isNonRepClassExec()
+          || !(otherParticipantRole(chatData.participants) in ['lecturer', 'hod', 'deanOfFaculty'])
+        );
+    }
+
+    match /chats/{chatId} {
+      allow read: if isChatParticipant(resource.data);
+
+      allow create: if canInitiateChat(request.resource.data);
+
+      allow update: if isChatParticipant(resource.data)
+        && request.resource.data.participants == resource.data.participants;
+
+      allow delete: if false;
+
+      match /messages/{msgId} {
+        allow read: if isChatParticipant(
+          get(/databases/$(database)/documents/chats/$(chatId)).data
+        );
+
+        allow create: if isChatParticipant(
+            get(/databases/$(database)/documents/chats/$(chatId)).data
+          )
+          && request.resource.data.senderId == request.auth.uid
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 4000;
+
+        allow update, delete: if false;
+      }
+    }
+
+    // =========================================================================
+    // 4. ATTENDANCE (attendance/{recordId})
+    //    - Students can create only if authenticated
+    //    - `lecturer` can update/flag
+    // =========================================================================
+    function isValidAttendanceCreate(data) {
+      return data.keys().hasAll(['studentId', 'courseCode'])
+        && data.studentId == request.auth.uid
+        && data.courseCode is string
+        && data.courseCode.size() > 0
+        && data.courseCode.size() <= 32;
+    }
+
+    match /attendance/{recordId} {
+      allow read: if isAuthenticated()
+        && (resource.data.studentId == request.auth.uid || isAcademicStaff());
+
+      allow create: if isAuthenticated()
+        && hasRole('student')
+        && isValidAttendanceCreate(request.resource.data);
+
+      allow update: if hasRole('lecturer')
+        && request.resource.data.studentId == resource.data.studentId;
+
+      allow delete: if false;
+    }
+
+    // =========================================================================
+    // 5. TIMETABLE (timetable/{entryId})
+    //    - Only `courseRep`, `assistantCourseRep`, `departmentAdminSecretary`,
+    //      `lecturer`, `hod` can write
+    // =========================================================================
+    function canWriteTimetable() {
+      return hasAnyRole([
+        'courseRep',
+        'assistantCourseRep',
+        'departmentAdminSecretary',
+        'lecturer',
+        'hod'
+      ]);
+    }
+
+    function isValidTimetableEntry(data) {
+      return data.keys().hasAll(['courseCode', 'day', 'startTime', 'endTime'])
+        && data.courseCode is string
+        && data.courseCode.size() > 0
+        && data.courseCode.size() <= 32
+        && data.day is string
+        && data.day.size() > 0
+        && data.day.size() <= 20
+        && data.startTime is string
+        && data.endTime is string;
+    }
+
+    match /timetable/{entryId} {
+      allow read: if isAuthenticated();
+
+      allow create: if canWriteTimetable()
+        && isValidTimetableEntry(request.resource.data);
+
+      allow update: if canWriteTimetable()
+        && isValidTimetableEntry(request.resource.data);
+
+      allow delete: if canWriteTimetable();
+    }
+  }
+}
