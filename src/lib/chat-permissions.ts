@@ -25,6 +25,9 @@ export function canStartChat(sender: AppUser, recipient: AppUser): ChatPermissio
     if (recipient.loginRole === 'Dean of Faculty') {
       return { allowed: false, reason: 'Lecturers cannot message Dean directly.' };
     }
+    if (sender.department && recipient.department && sender.department !== recipient.department) {
+      return { allowed: false, reason: 'Lecturers can only message staff/students in their department.' };
+    }
     return { allowed: true };
   }
 
