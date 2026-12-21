@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { authenticateUser, DEMO_USERS, LOGIN_ROLES, registerUser } from '@/lib/auth';
-import { USTED_ALL_PROGRAMMES, USTED_FACULTIES } from '@/lib/usted-data';
+import { generateProgrammeQuestions, USTED_ALL_PROGRAMMES, USTED_FACULTIES } from '@/lib/usted-data';
 import { calculateFinalCa, defaultCaComponents } from '@/lib/ca-calculator';
 import { canStartChat } from '@/lib/chat-permissions';
 import { exportCaExcel, exportCaPdf, exportCaWord } from '@/lib/exports';
@@ -1482,13 +1482,7 @@ export default function ClassTraKApp() {
                     type="button"
                     onClick={() => {
                       const prog = user.programme ?? 'ITE';
-                      const generated = Array.from({ length: questionCount }, (_, i) => ({
-                        id: `gen_${i + 1}`,
-                        prompt: `[${prog}] Question ${i + 1}: Core concept check #${i + 1}`,
-                        options: ['Option A', 'Option B', 'Option C', 'Option D'],
-                        answerKey: 'Option A',
-                      }));
-                      setMountedQuestions(generated);
+                      setMountedQuestions(generateProgrammeQuestions(prog, questionCount));
                     }}
                     className="flex-1 py-2 rounded-lg bg-[#146B3A] text-white text-xs font-bold cursor-pointer"
                   >
