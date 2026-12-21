@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { authenticateUser, DEMO_USERS, LOGIN_ROLES, registerUser } from '@/lib/auth';
+import { USTED_ALL_PROGRAMMES, USTED_FACULTIES } from '@/lib/usted-data';
 import { calculateFinalCa, defaultCaComponents } from '@/lib/ca-calculator';
 import { canStartChat } from '@/lib/chat-permissions';
 import { exportCaExcel, exportCaPdf, exportCaWord } from '@/lib/exports';
@@ -889,7 +890,7 @@ export default function ClassTraKApp() {
                 onChange={(e) => setUser({ ...user, programme: e.target.value })}
                 className="w-full p-3 rounded-xl border border-slate-200 bg-white"
               >
-                {['ITE', 'BSc IT', 'BSc CS', 'B.Ed'].map((p) => (
+                {USTED_ALL_PROGRAMMES.map((p) => (
                   <option key={p} value={p}>{p}</option>
                 ))}
               </select>
@@ -1001,12 +1002,13 @@ export default function ClassTraKApp() {
                   <div>
                     <label className="block text-xs font-bold text-slate-700 mb-1">Faculty</label>
                     <select
-                      value={user.faculty ?? 'Faculty of Science & Tech'}
+                      value={user.faculty ?? Object.keys(USTED_FACULTIES)[0]}
                       onChange={(e) => setUser({ ...user, faculty: e.target.value })}
                       className="w-full p-3 rounded-xl border border-slate-200 bg-white"
                     >
-                      <option value="Faculty of Science & Tech">Faculty of Science &amp; Tech</option>
-                      <option value="Faculty of Education">Faculty of Education</option>
+                      {Object.keys(USTED_FACULTIES).map((f) => (
+                        <option key={f} value={f}>{f}</option>
+                      ))}
                     </select>
                   </div>
                 )}
