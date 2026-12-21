@@ -1421,15 +1421,6 @@ export default function ClassTraKApp() {
                       {chatTarget.phone ?? chatTarget.indexNumber}
                     </div>
                   </div>
-                  <button
-                    onClick={async () => {
-                      const end = await startAudioCall(chatTarget.name, setCallStatus);
-                      setEndCallFn(() => end);
-                    }}
-                    className="px-3 py-1.5 rounded-lg bg-[#0A2342] text-white text-xs font-bold cursor-pointer"
-                  >
-                    WebRTC Call
-                  </button>
                 </div>
                 <div className="h-32 overflow-y-auto bg-slate-50 rounded-lg p-2.5 space-y-1.5 text-xs">
                   {(chatThreads[chatTarget.id] ?? []).length === 0 ? (
