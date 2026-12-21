@@ -39,6 +39,7 @@ type View =
 
 export default function ClassTraKApp() {
   const [authMode, setAuthMode] = useState<'login' | 'signup'>('login');
+  const [title, setTitle] = useState('Mr.');
   const [fullName, setFullName] = useState('');
   const [role, setRole] = useState<LoginRole>('Student');
   const [identifier, setIdentifier] = useState('UCC/2024/001');
@@ -123,7 +124,11 @@ export default function ClassTraKApp() {
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
     if (authMode === 'signup') {
-      const created = registerUser(role, fullName, identifier, pin);
+      const displayName =
+        role === 'Lecturer' && fullName.trim()
+          ? `${title} ${fullName.trim()}`
+          : fullName;
+      const created = registerUser(role, displayName, identifier, pin);
       if (!created) {
         setError('Enter Full Name, Index/Phone, and a 4-character alphanumeric PIN.');
         return;
@@ -229,6 +234,22 @@ export default function ClassTraKApp() {
             {/* White Form Card */}
             <div className="bg-white rounded-2xl shadow-md border border-slate-200/80 p-6">
               <form onSubmit={handleLogin} className="space-y-4">
+                {authMode === 'signup' && role === 'Lecturer' && (
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                      Title
+                    </label>
+                    <select
+                      value={title}
+                      onChange={(e) => setTitle(e.target.value)}
+                      className="w-full p-3 rounded-xl border border-slate-200 bg-white font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#146B3A]"
+                    >
+                      {['Mr.', 'Mrs.', 'Ms.', 'Dr.', 'PhD', 'Prof.'].map((t) => (
+                        <option key={t} value={t}>{t}</option>
+                      ))}
+                    </select>
+                  </div>
+                )}
                 {authMode === 'signup' && (
                   <div>
                     <label className="block text-xs font-bold text-slate-700 mb-1.5">
