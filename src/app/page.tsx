@@ -18,10 +18,11 @@ import { authenticateUser, DEMO_USERS, LOGIN_ROLES } from '@/lib/auth';
 import { calculateFinalCa, defaultCaComponents } from '@/lib/ca-calculator';
 import { canStartChat } from '@/lib/chat-permissions';
 import { exportCaExcel, exportCaPdf, exportCaWord } from '@/lib/exports';
+import { exportAttendanceExcel, exportAttendancePdf, exportAttendanceWord } from '@/lib/attendance-export';
 import { AppUser, CaComponent, LoginRole } from '@/lib/types';
 import { startAudioCall } from '@/lib/webrtc';
 
-type View = 'dashboard' | 'qr' | 'ca' | 'chat';
+type View = 'dashboard' | 'qr' | 'ca' | 'chat' | 'quiz' | 'timetable' | 'students';
 
 export default function ClassTraKApp() {
   const [role, setRole] = useState<LoginRole>('Student');
