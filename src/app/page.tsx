@@ -230,7 +230,7 @@ export default function ClassTraKApp() {
                     ? 'QR Attendance'
                     : view === 'ca'
                     ? 'Continuous Assessment (CA / 40)'
-                    : '1-to-1 Chats & Audio Call'}
+                    : 'Chats & Call'}
                 </div>
               )}
             </div>
@@ -471,7 +471,7 @@ export default function ClassTraKApp() {
                 <div className="flex items-center gap-3">
                   <MessageSquare className="w-6 h-6 text-[#006B3F]" />
                   <div>
-                    <div className="font-bold text-sm">1-to-1 Chats &amp; Live Audio Call</div>
+                    <div className="font-bold text-sm">Chats &amp; Call</div>
                     <div className="text-xs text-slate-500">Role-enforced messaging + WebRTC</div>
                   </div>
                 </div>
