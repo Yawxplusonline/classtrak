@@ -1481,13 +1481,19 @@ export default function ClassTraKApp() {
                   <select
                     value={examRule}
                     onChange={(e) => setExamRule(e.target.value)}
-                    className="w-full p-2 rounded border bg-white text-xs font-bold"
+                    className="w-full p-2 rounded border bg-white text-xs font-bold mb-1.5"
                   >
                     <option value="All answers must be CAPS">All answers must be CAPS</option>
                     <option value="All answers must be lowercase">All answers must be lowercase</option>
                     <option value="First letter must be CAPS">First letter must be CAPS</option>
                     <option value="No special formatting rules">No special formatting rules</option>
                   </select>
+                  <input
+                    value={examRule}
+                    onChange={(e) => setExamRule(e.target.value)}
+                    placeholder="Or type custom rule for students..."
+                    className="w-full p-2 rounded border bg-white text-xs"
+                  />
                 </div>
                 <div>
                   <label className="block text-[11px] font-bold text-slate-600">
