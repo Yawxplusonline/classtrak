@@ -86,106 +86,143 @@ export default function ClassTraKApp() {
   return (
     <div className="min-h-screen flex flex-col w-full bg-[#F5F7FA]">
       {/* Header */}
-      <header className="bg-gradient-to-r from-[#0A2342] to-[#133863] text-white px-6 py-4 flex items-center justify-between shadow-lg border-b-4 border-[#FFC72C]">
+      <header className="bg-[#146B3A] text-white px-6 py-3.5 flex items-center justify-between shadow-md">
         <div className="flex items-center gap-3">
           {user && view !== 'dashboard' && (
             <button
               onClick={() => setView('dashboard')}
-              className="inline-flex items-center justify-center p-2 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition"
+              className="inline-flex items-center justify-center p-1.5 rounded-lg hover:bg-white/15 active:scale-95 transition cursor-pointer"
               aria-label="Back"
             >
               <ArrowLeft className="w-5 h-5" />
             </button>
           )}
-          <div>
-            <div className="text-xs font-extrabold tracking-widest uppercase text-[#FFC72C]">
-              ClassTraK
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center border border-white/25 font-extrabold text-sm">
+              CT
             </div>
-            <div className="text-lg font-bold tracking-tight">
-              {!user
-                ? 'Campus Portal — Sign In'
-                : view === 'dashboard'
-                ? `${user.loginRole} Dashboard`
-                : view === 'qr'
-                ? 'QR Attendance'
-                : view === 'ca'
-                ? 'Continuous Assessment (CA / 40)'
-                : '1-to-1 Chats & Audio Call'}
+            <div>
+              <div className="text-sm font-extrabold tracking-wide uppercase">ClassTraK</div>
+              {user && (
+                <div className="text-[11px] text-emerald-100">
+                  {view === 'dashboard'
+                    ? `${user.loginRole} Dashboard`
+                    : view === 'qr'
+                    ? 'QR Attendance'
+                    : view === 'ca'
+                    ? 'Continuous Assessment (CA / 40)'
+                    : '1-to-1 Chats & Audio Call'}
+                </div>
+              )}
             </div>
           </div>
         </div>
-        {user && (
-          <button
-            onClick={handleLogout}
-            className="inline-flex items-center gap-2 text-xs font-bold bg-[#FFC72C] text-[#0A2342] hover:bg-[#ffd24d] active:scale-95 px-4 py-2 rounded-xl shadow transition cursor-pointer"
-          >
-            <LogOut className="w-4 h-4" /> Logout
-          </button>
-        )}
+        <div className="flex items-center gap-3">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/25 text-xs font-bold tracking-wider">
+            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+            LIVE
+          </span>
+          {user && (
+            <button
+              onClick={handleLogout}
+              className="inline-flex items-center gap-1.5 text-xs font-bold bg-[#FFC72C] text-[#0A2342] hover:bg-[#ffd24d] active:scale-95 px-3.5 py-1.5 rounded-lg shadow transition cursor-pointer"
+            >
+              <LogOut className="w-3.5 h-3.5" /> Logout
+            </button>
+          )}
+        </div>
       </header>
 
       {/* Main Content */}
       <main className="flex-1 w-full max-w-6xl mx-auto p-6 space-y-6">
         {!user ? (
-          <div className="max-w-lg mx-auto bg-white rounded-2xl shadow-xl border border-slate-200/80 p-8 mt-4">
-            <div className="mb-6 text-center">
-              <span className="inline-block px-3 py-1 rounded-full bg-[#FFC72C]/20 text-[#0A2342] text-xs font-bold tracking-wide mb-2">
-                University Campus System
-              </span>
-              <h1 className="text-2xl font-extrabold text-[#0A2342]">Welcome to ClassTraK</h1>
-              <p className="text-sm font-medium text-slate-600 mt-1">
-                Track Your Class. Track Your CA. Track Your Success.
+          <div className="max-w-md mx-auto space-y-4 mt-2">
+            {/* Hero Banner Card */}
+            <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#1B7A43] via-[#146B3A] to-[#0A3D20] text-white p-6 shadow-lg">
+              <div className="flex items-center justify-between mb-6">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/30 text-xs font-semibold">
+                  <span className="w-2 h-2 rounded-full bg-[#FFC72C]" />
+                  {role} Portal
+                </span>
+                <div className="w-9 h-9 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center font-extrabold text-xs">
+                  CT
+                </div>
+              </div>
+              <h1 className="text-2xl font-extrabold leading-tight">
+                {role}
+                <br />
+                Login
+              </h1>
+              <p className="text-xs text-emerald-100 mt-1.5">
+                Live classes, daily attendance &amp; CA oversight
               </p>
             </div>
-            <form onSubmit={handleLogin} className="space-y-4">
-              <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
-                  Login Role (5 Roles Only)
-                </label>
-                <select
-                  value={role}
-                  onChange={(e) => handleRoleChange(e.target.value as LoginRole)}
-                  className="w-full p-3.5 rounded-xl border border-slate-300 bg-slate-50 font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#006B3F]"
-                >
-                  {LOGIN_ROLES.map((r) => (
-                    <option key={r} value={r}>{r}</option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
-                  {role === 'Student' ? 'Index Number' : 'Phone Number'}
-                </label>
-                <input
-                  value={identifier}
-                  onChange={(e) => setIdentifier(e.target.value)}
-                  className="w-full p-3.5 rounded-xl border border-slate-300 bg-slate-50 font-medium focus:outline-none focus:ring-2 focus:ring-[#006B3F]"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
-                  4-Character Alphanumeric PIN
-                </label>
-                <input
-                  type="password"
-                  maxLength={4}
-                  value={pin}
-                  onChange={(e) => setPin(e.target.value)}
-                  className="w-full p-3.5 rounded-xl border border-slate-300 bg-slate-50 font-medium tracking-widest focus:outline-none focus:ring-2 focus:ring-[#006B3F]"
-                />
-              </div>
-              {error && (
-                <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-sm text-red-700 font-semibold">
-                  {error}
+
+            {/* White Form Card */}
+            <div className="bg-white rounded-2xl shadow-md border border-slate-200/80 p-6">
+              <form onSubmit={handleLogin} className="space-y-4">
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                    Select Role (5 Roles Only)
+                  </label>
+                  <select
+                    value={role}
+                    onChange={(e) => handleRoleChange(e.target.value as LoginRole)}
+                    className="w-full p-3 rounded-xl border border-slate-200 bg-white font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#146B3A]"
+                  >
+                    {LOGIN_ROLES.map((r) => (
+                      <option key={r} value={r}>{r}</option>
+                    ))}
+                  </select>
                 </div>
-              )}
-              <button
-                type="submit"
-                className="w-full py-3.5 rounded-xl bg-[#006B3F] hover:bg-[#005733] active:scale-[0.99] text-white font-bold text-base shadow-md transition cursor-pointer"
-              >
-                LOGIN TO ClassTraK
-              </button>
-            </form>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                    {role === 'Student' ? 'Index Number' : 'Phone Number'}
+                  </label>
+                  <input
+                    value={identifier}
+                    onChange={(e) => setIdentifier(e.target.value)}
+                    placeholder={role === 'Student' ? 'UCC/2024/001' : '0550000004'}
+                    className="w-full p-3 rounded-xl border border-slate-200 bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#146B3A]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                    4-Character Alphanumeric PIN
+                  </label>
+                  <input
+                    type="password"
+                    maxLength={4}
+                    value={pin}
+                    onChange={(e) => setPin(e.target.value)}
+                    placeholder="Enter 4-char PIN"
+                    className="w-full p-3 rounded-xl border border-slate-200 bg-white tracking-widest focus:outline-none focus:ring-2 focus:ring-[#146B3A]"
+                  />
+                </div>
+                {error && (
+                  <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 font-semibold">
+                    {error}
+                  </div>
+                )}
+                <button
+                  type="submit"
+                  className="w-full py-3.5 rounded-xl bg-[#1A7F45] hover:bg-[#146B3A] active:scale-[0.99] text-white font-bold text-sm shadow transition cursor-pointer"
+                >
+                  Login as {role}
+                </button>
+              </form>
+
+              <div className="mt-4 pt-3 border-t border-slate-100 text-center text-xs text-slate-500">
+                <span>Quick switch: </span>
+                <button
+                  type="button"
+                  onClick={() => handleRoleChange(role === 'Student' ? 'Lecturer' : 'Student')}
+                  className="text-[#146B3A] font-bold hover:underline cursor-pointer"
+                >
+                  Go to {role === 'Student' ? 'Lecturer' : 'Student'} Login
+                </button>
+              </div>
+            </div>
           </div>
         ) : view === 'dashboard' ? (
           <div className="space-y-3">
