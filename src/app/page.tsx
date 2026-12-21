@@ -14,6 +14,7 @@ import {
   ShieldAlert,
   UserCheck,
 } from 'lucide-react';
+import { QRCodeSVG } from 'qrcode.react';
 import { authenticateUser, DEMO_USERS, LOGIN_ROLES, registerUser } from '@/lib/auth';
 import { calculateFinalCa, defaultCaComponents } from '@/lib/ca-calculator';
 import { canStartChat } from '@/lib/chat-permissions';
@@ -465,8 +466,11 @@ export default function ClassTraKApp() {
                 GPS Outside Hall — Attendance blocked &amp; flagged.
               </div>
             ) : (
-              <div className="p-6 rounded-xl bg-black text-green-400 text-center font-mono text-3xl tracking-widest">
-                {qrToken}
+              <div className="p-6 rounded-2xl bg-white border-2 border-[#0A2342] flex flex-col items-center gap-3 shadow">
+                <QRCodeSVG value={qrToken} size={220} level="H" />
+                <div className="text-xs font-mono font-bold text-[#0A2342]">
+                  Rotating every 3s • Token: {qrToken}
+                </div>
               </div>
             )}
             <button
