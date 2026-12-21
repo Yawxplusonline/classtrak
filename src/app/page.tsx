@@ -1330,25 +1330,27 @@ export default function ClassTraKApp() {
               rows={2}
               className="w-full p-2 rounded-lg border text-xs"
             />
-            <button
-              onClick={() => {
-                setExamActive(false);
-                const aiSuspect = /as an ai|in conclusion|furthermore|moreover/i.test(writtenAns);
-                setAiFlagMsg(
-                  aiSuspect
-                    ? '⚠️ AI-generated phrasing detected — flagged for Lecturer review!'
-                    : '✅ Original answer verified.'
-                );
-                const correct = mountedQuestions.filter(
-                  (q) => (studentAnswers[q.id] ?? q.options[0]) === q.answerKey
-                ).length;
-                const score = Math.round((correct / (mountedQuestions.length || 1)) * 20);
-                setQuizScore(score);
-              }}
-              className="w-full py-2.5 rounded-lg bg-[#146B3A] text-white text-xs font-bold cursor-pointer"
-            >
-              Submit &amp; Auto-Mark
-            </button>
+            {user.loginRole === 'Student' && (
+              <button
+                onClick={() => {
+                  setExamActive(false);
+                  const aiSuspect = /as an ai|in conclusion|furthermore|moreover/i.test(writtenAns);
+                  setAiFlagMsg(
+                    aiSuspect
+                      ? '⚠️ AI-generated phrasing detected — flagged for Lecturer review!'
+                      : '✅ Original answer verified.'
+                  );
+                  const correct = mountedQuestions.filter(
+                    (q) => (studentAnswers[q.id] ?? q.options[0]) === q.answerKey
+                  ).length;
+                  const score = Math.round((correct / (mountedQuestions.length || 1)) * 20);
+                  setQuizScore(score);
+                }}
+                className="w-full py-2.5 rounded-lg bg-[#146B3A] text-white text-xs font-bold cursor-pointer"
+              >
+                Submit &amp; Auto-Mark
+              </button>
+            )}
             {aiFlagMsg && <p className="text-xs font-bold text-amber-800">{aiFlagMsg}</p>}
             {quizScore !== null && (
               <p className="text-xs font-bold text-[#146B3A]">
