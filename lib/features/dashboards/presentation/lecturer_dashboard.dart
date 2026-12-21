@@ -14,6 +14,7 @@ class LecturerDashboard extends StatelessWidget {
   Widget build(BuildContext context) {
     return ClassTrakScaffold(
       title: 'Lecturer Dashboard',
+      showLogout: true,
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [

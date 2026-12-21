@@ -12,6 +12,7 @@ class AdminDashboard extends StatelessWidget {
   Widget build(BuildContext context) {
     return ClassTrakScaffold(
       title: 'Department Admin / Secretary',
+      showLogout: true,
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [

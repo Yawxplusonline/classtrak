@@ -12,6 +12,7 @@ class DeanDashboard extends StatelessWidget {
   Widget build(BuildContext context) {
     return ClassTrakScaffold(
       title: 'Dean of Faculty Dashboard',
+      showLogout: true,
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [

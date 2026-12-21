@@ -1,13 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../features/auth/data/auth_repository.dart';
+import '../../features/auth/presentation/login_screen.dart';
 import '../constants/app_constants.dart';
 import '../theme/app_theme.dart';
 
-class ClassTrakScaffold extends StatelessWidget {
+class ClassTrakScaffold extends ConsumerWidget {
   final String title;
   final Widget body;
   final List<Widget>? actions;
   final Widget? floatingActionButton;
   final Widget? bottomNavigationBar;
+  final bool showLogout;
 
   const ClassTrakScaffold({
     super.key,
@@ -16,10 +20,27 @@ class ClassTrakScaffold extends StatelessWidget {
     this.actions,
     this.floatingActionButton,
     this.bottomNavigationBar,
+    this.showLogout = false,
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final appBarActions = <Widget>[
+      ...?actions,
+      if (showLogout)
+        IconButton(
+          tooltip: 'Logout',
+          icon: const Icon(Icons.logout),
+          onPressed: () {
+            ref.read(currentUserProvider.notifier).state = null;
+            Navigator.of(context).pushAndRemoveUntil(
+              MaterialPageRoute(builder: (_) => const LoginScreen()),
+              (route) => false,
+            );
+          },
+        ),
+    ];
+
     return Scaffold(
       appBar: AppBar(
         title: Column(
@@ -40,7 +61,7 @@ class ClassTrakScaffold extends StatelessWidget {
             ),
           ],
         ),
-        actions: actions,
+        actions: appBarActions,
       ),
       body: Column(
         children: [
