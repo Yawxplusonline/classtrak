@@ -67,6 +67,18 @@ export default function ClassTraKApp() {
   const [cheatFlags, setCheatFlags] = useState(0);
   const [writtenAns, setWrittenAns] = useState('');
   const [aiFlagMsg, setAiFlagMsg] = useState('');
+  const [mountedQuestions, setMountedQuestions] = useState<
+    { id: string; prompt: string; options: string[]; answerKey: string }[]
+  >([
+    { id: 'q1', prompt: 'What is 5 × 3?', options: ['12', '15', '18'], answerKey: '15' },
+    {
+      id: 'q2',
+      prompt: 'What does RFID stand for?',
+      options: ['Radio Frequency Identification', 'Radio Fast ID', 'Remote File ID'],
+      answerKey: 'Radio Frequency Identification',
+    },
+  ]);
+  const [studentAnswers, setStudentAnswers] = useState<Record<string, string>>({});
   const [groupMembers, setGroupMembers] = useState('UCC/2024/001, UCC/2024/002, UCC/2024/003');
   const [broadcastInput, setBroadcastInput] = useState('');
   const [broadcastsList, setBroadcastsList] = useState<string[]>([
@@ -1212,6 +1224,38 @@ export default function ClassTraKApp() {
                 </div>
                 <div>
                   <label className="block text-[11px] font-bold text-slate-600">
+                    Upload Questions File (.txt / .csv — auto-mounts questions)
+                  </label>
+                  <input
+                    type="file"
+                    accept=".txt,.csv"
+                    onChange={async (e) => {
+                      const file = e.target.files?.[0];
+                      if (!file) return;
+                      const text = await file.text();
+                      const parsed = text
+                        .split(/\r?\n/)
+                        .map((l) => l.trim())
+                        .filter(Boolean)
+                        .map((line, idx) => {
+                          const [prompt, opts = 'A,B,C', key = 'A'] = line.split('|');
+                          return {
+                            id: `up_${idx + 1}`,
+                            prompt: prompt.trim(),
+                            options: opts.split(',').map((o) => o.trim()),
+                            answerKey: key.trim(),
+                          };
+                        });
+                      if (parsed.length > 0) {
+                        setMountedQuestions(parsed);
+                        setQuestionCount(parsed.length);
+                      }
+                    }}
+                    className="w-full p-2 rounded border bg-white text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-600">
                     Lecturer Answer Key (for Auto-Mark)
                   </label>
                   <input
@@ -1242,16 +1286,24 @@ export default function ClassTraKApp() {
               </button>
             )}
 
-            <p className="text-xs font-semibold">Q1: What is 5 × 3?</p>
-            <select
-              value={quizAns1}
-              onChange={(e) => setQuizAns1(e.target.value)}
-              className="w-full p-2.5 rounded-lg border text-xs"
-            >
-              <option value="12">12</option>
-              <option value="15">15</option>
-              <option value="18">18</option>
-            </select>
+            {mountedQuestions.map((q, idx) => (
+              <div key={q.id} className="space-y-1">
+                <p className="text-xs font-semibold">
+                  Q{idx + 1}: {q.prompt}
+                </p>
+                <select
+                  value={studentAnswers[q.id] ?? q.options[0]}
+                  onChange={(e) =>
+                    setStudentAnswers((prev) => ({ ...prev, [q.id]: e.target.value }))
+                  }
+                  className="w-full p-2.5 rounded-lg border text-xs"
+                >
+                  {q.options.map((opt) => (
+                    <option key={opt} value={opt}>{opt}</option>
+                  ))}
+                </select>
+              </div>
+            ))}
             <textarea
               value={writtenAns}
               onChange={(e) => setWrittenAns(e.target.value)}
@@ -1268,7 +1320,11 @@ export default function ClassTraKApp() {
                     ? '⚠️ AI-generated phrasing detected — flagged for Lecturer review!'
                     : '✅ Original answer verified.'
                 );
-                setQuizScore(quizAns1.trim() === lecturerKey.trim() ? 20 : 0);
+                const correct = mountedQuestions.filter(
+                  (q) => (studentAnswers[q.id] ?? q.options[0]) === q.answerKey
+                ).length;
+                const score = Math.round((correct / (mountedQuestions.length || 1)) * 20);
+                setQuizScore(score);
               }}
               className="w-full py-2.5 rounded-lg bg-[#146B3A] text-white text-xs font-bold cursor-pointer"
             >
