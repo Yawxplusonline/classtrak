@@ -132,3 +132,31 @@ export function authenticateUser(
   });
   return found ? { ...found, deviceId } : null;
 }
+
+export function registerUser(
+  role: LoginRole,
+  name: string,
+  identifier: string,
+  pin: string
+): AppUser | null {
+  if (!name.trim() || !identifier.trim() || !isValidPin(pin)) return null;
+  const newUser: AppUser = {
+    id: `usr_${Date.now()}`,
+    name: name.trim(),
+    loginRole: role,
+    profileRole: role === 'Student' ? 'Ordinary Student' : undefined,
+    indexNumber: role === 'Student' ? identifier.trim().toUpperCase() : undefined,
+    phone: role === 'Student' ? undefined : identifier.trim(),
+    pin: pin.toUpperCase(),
+    deviceId: 'WEB_DEVICE_01',
+    programme: 'ITE',
+    level: '100',
+    classSection: 'E',
+    faculty: 'Faculty of Science & Tech',
+    department: 'Computer Science & IT',
+    gender: 'M',
+    approvalStatus: 'Pending',
+  };
+  DEMO_USERS.push(newUser);
+  return newUser;
+}

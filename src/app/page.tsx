@@ -14,7 +14,7 @@ import {
   ShieldAlert,
   UserCheck,
 } from 'lucide-react';
-import { authenticateUser, DEMO_USERS, LOGIN_ROLES } from '@/lib/auth';
+import { authenticateUser, DEMO_USERS, LOGIN_ROLES, registerUser } from '@/lib/auth';
 import { calculateFinalCa, defaultCaComponents } from '@/lib/ca-calculator';
 import { canStartChat } from '@/lib/chat-permissions';
 import { exportCaExcel, exportCaPdf, exportCaWord } from '@/lib/exports';
@@ -25,6 +25,8 @@ import { startAudioCall } from '@/lib/webrtc';
 type View = 'dashboard' | 'qr' | 'ca' | 'chat' | 'quiz' | 'timetable' | 'students' | 'profile';
 
 export default function ClassTraKApp() {
+  const [authMode, setAuthMode] = useState<'login' | 'signup'>('login');
+  const [fullName, setFullName] = useState('');
   const [role, setRole] = useState<LoginRole>('Student');
   const [identifier, setIdentifier] = useState('UCC/2024/001');
   const [pin, setPin] = useState('S123');
@@ -67,6 +69,17 @@ export default function ClassTraKApp() {
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
+    if (authMode === 'signup') {
+      const created = registerUser(role, fullName, identifier, pin);
+      if (!created) {
+        setError('Enter Full Name, Index/Phone, and a 4-character alphanumeric PIN.');
+        return;
+      }
+      setUser(created);
+      setView('profile');
+      setError('');
+      return;
+    }
     const loggedIn = authenticateUser(role, identifier, pin);
     if (!loggedIn) {
       setError('Invalid credentials or 4-character alphanumeric PIN.');
@@ -153,7 +166,7 @@ export default function ClassTraKApp() {
               <h1 className="text-2xl font-extrabold leading-tight">
                 {role}
                 <br />
-                Login
+                {authMode === 'login' ? 'Login' : 'Sign Up'}
               </h1>
               <p className="text-xs text-emerald-100 mt-1.5">
                 Live classes, daily attendance &amp; CA oversight
@@ -163,6 +176,19 @@ export default function ClassTraKApp() {
             {/* White Form Card */}
             <div className="bg-white rounded-2xl shadow-md border border-slate-200/80 p-6">
               <form onSubmit={handleLogin} className="space-y-4">
+                {authMode === 'signup' && (
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                      Full Name
+                    </label>
+                    <input
+                      value={fullName}
+                      onChange={(e) => setFullName(e.target.value)}
+                      placeholder="e.g. Kwame Mensah"
+                      className="w-full p-3 rounded-xl border border-slate-200 bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#146B3A]"
+                    />
+                  </div>
+                )}
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1.5">
                     {role === 'Student' ? 'Index Number' : 'Phone Number'}
@@ -196,9 +222,41 @@ export default function ClassTraKApp() {
                   type="submit"
                   className="w-full py-3.5 rounded-xl bg-[#1A7F45] hover:bg-[#146B3A] active:scale-[0.99] text-white font-bold text-sm shadow transition cursor-pointer"
                 >
-                  Login as {role}
+                  {authMode === 'login' ? `Login as ${role}` : `Create ${role} Account`}
                 </button>
               </form>
+
+              <div className="mt-3 text-center text-xs text-slate-600">
+                {authMode === 'login' ? (
+                  <>
+                    New user?{' '}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAuthMode('signup');
+                        setError('');
+                      }}
+                      className="text-[#146B3A] font-bold hover:underline cursor-pointer"
+                    >
+                      Sign Up / Create Account
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    Already have an account?{' '}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAuthMode('login');
+                        setError('');
+                      }}
+                      className="text-[#146B3A] font-bold hover:underline cursor-pointer"
+                    >
+                      Back to Login
+                    </button>
+                  </>
+                )}
+              </div>
 
               <div className="mt-4 pt-3 border-t border-slate-100 text-center text-xs text-slate-500">
                 <div className="mb-2 font-medium">Switch Login Role:</div>
