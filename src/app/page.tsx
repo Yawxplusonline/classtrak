@@ -322,6 +322,7 @@ export default function ClassTraKApp() {
   };
 
   const handleLogout = () => {
+    stopCamera();
     endCallFn?.();
     setUser(null);
     setView('dashboard');
@@ -336,7 +337,10 @@ export default function ClassTraKApp() {
         <div className="flex items-center gap-3">
           {user && view !== 'dashboard' && (
             <button
-              onClick={() => setView('dashboard')}
+              onClick={() => {
+                stopCamera();
+                setView('dashboard');
+              }}
               className="inline-flex items-center justify-center p-1.5 rounded-lg hover:bg-white/15 active:scale-95 transition cursor-pointer"
               aria-label="Back"
             >
