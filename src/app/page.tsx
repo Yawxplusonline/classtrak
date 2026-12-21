@@ -64,6 +64,8 @@ export default function ClassTraKApp() {
     'Dr. Yaw Osei: Mid-Sem Quiz opens Friday at 8:00 AM.',
   ]);
   const [uploadedResource, setUploadedResource] = useState('');
+  const [lecturerClasses, setLecturerClasses] = useState('ITE L100 E Class, ITE L100 A Class');
+  const [semester, setSemester] = useState<'Semester 1' | 'Semester 2'>('Semester 1');
   const [notifications, setNotifications] = useState<Record<string, number>>({
     timetable: 1,
     nextclass: 1,
@@ -749,9 +751,42 @@ export default function ClassTraKApp() {
                   Phone Number: {user.phone ?? 'Not set'}
                 </div>
                 {user.loginRole === 'Lecturer' && (
-                  <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-[#146B3A]">
-                    Classes Taught: ITE L100 E Class • Auto-Totals: 120 Students (72 Male, 48 Female)
-                  </div>
+                  <>
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 mb-1">
+                        Classes Teaching
+                      </label>
+                      <select
+                        value={lecturerClasses}
+                        onChange={(e) => setLecturerClasses(e.target.value)}
+                        className="w-full p-3 rounded-xl border border-slate-200 bg-white"
+                      >
+                        <option value="ITE L100 E Class, ITE L100 A Class">
+                          ITE L100 E Class, ITE L100 A Class
+                        </option>
+                        <option value="BSc IT L200 B Class, BSc IT L200 C Class">
+                          BSc IT L200 B Class, BSc IT L200 C Class
+                        </option>
+                        <option value="BSc CS L300 A Class">BSc CS L300 A Class</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 mb-1">
+                        Semester
+                      </label>
+                      <select
+                        value={semester}
+                        onChange={(e) => setSemester(e.target.value as 'Semester 1' | 'Semester 2')}
+                        className="w-full p-3 rounded-xl border border-slate-200 bg-white"
+                      >
+                        <option value="Semester 1">Semester 1</option>
+                        <option value="Semester 2">Semester 2</option>
+                      </select>
+                    </div>
+                    <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-[#146B3A]">
+                      Auto-Totals: 120 Students (72 Male, 48 Female) • {semester}
+                    </div>
+                  </>
                 )}
                 {(user.loginRole === 'Dean of Faculty' ||
                   user.loginRole === 'HOD' ||
@@ -805,15 +840,19 @@ export default function ClassTraKApp() {
         ) : view === 'timetable' ? (
           <div className="bg-white rounded-xl border p-4 space-y-2">
             <h3 className="font-bold text-sm text-[#0A2342]">
-              Timetable — Today&apos;s Programme Schedule (Total: 4 hrs)
+              Timetable ({semester}) — Auto-Aligned for {user.programme ?? 'ITE'} ({lecturerClasses})
             </h3>
             <div className="text-xs text-slate-700 flex justify-between py-1.5 border-b">
-              <span>08:00 – 10:00 • Computing (2 hrs)</span>
+              <span>Mon • 08:00 – 10:00 • Computing (2 hrs)</span>
+              <span className="font-bold text-[#146B3A]">Hall 3</span>
+            </div>
+            <div className="text-xs text-slate-700 flex justify-between py-1.5 border-b">
+              <span>Wed • 10:30 – 12:30 • Discrete Maths (2 hrs)</span>
               <span className="font-bold text-[#146B3A]">Hall 3</span>
             </div>
             <div className="text-xs text-slate-700 flex justify-between py-1.5">
-              <span>10:30 – 12:30 • Discrete Maths (2 hrs)</span>
-              <span className="font-bold text-[#146B3A]">Hall 3</span>
+              <span>Fri • 12:00 – 14:00 • Lab Session (2 hrs)</span>
+              <span className="font-bold text-[#146B3A]">Lab 1</span>
             </div>
           </div>
         ) : view === 'nextclass' ? (
