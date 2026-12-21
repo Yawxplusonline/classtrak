@@ -105,6 +105,141 @@ const SAMPLE_BANK: Omit<GeneratedQuestion, 'id'>[] = [
     options: ['HTTP', 'FTP', 'HTTPS', 'SMTP'],
     answerKey: 'HTTPS',
   },
+  {
+    prompt: 'What does CPU stand for in computer architecture?',
+    options: ['Central Processing Unit', 'Core Program Utility', 'Central Power Unit', 'Computer Process Unit'],
+    answerKey: 'Central Processing Unit',
+  },
+  {
+    prompt: 'Which normal form eliminates transitive dependencies in relational databases?',
+    options: ['1NF', '2NF', '3NF', 'BCNF'],
+    answerKey: '3NF',
+  },
+  {
+    prompt: 'In project management, what does SWOT stand for?',
+    options: [
+      'Strengths, Weaknesses, Opportunities, Threats',
+      'Systems, Workflows, Operations, Targets',
+      'Strategy, Work, Output, Time',
+      'Standards, Weights, Objectives, Tests',
+    ],
+    answerKey: 'Strengths, Weaknesses, Opportunities, Threats',
+  },
+  {
+    prompt: 'Which port number is the default for HTTPS?',
+    options: ['21', '80', '443', '8080'],
+    answerKey: '443',
+  },
+  {
+    prompt: 'What is the time complexity of binary search on a sorted array?',
+    options: ['O(1)', 'O(log n)', 'O(n)', 'O(n^2)'],
+    answerKey: 'O(log n)',
+  },
+  {
+    prompt: 'Which accounting principle requires expenses to be matched with revenues?',
+    options: ['Matching Principle', 'Cost Principle', 'Consistency Principle', 'Materiality Principle'],
+    answerKey: 'Matching Principle',
+  },
+  {
+    prompt: 'In electrical engineering, Ohm’s Law is expressed as:',
+    options: ['V = I × R', 'P = V / I', 'I = V × R', 'R = V × I'],
+    answerKey: 'V = I × R',
+  },
+  {
+    prompt: 'Which HTML tag is used to create a hyperlink?',
+    options: ['<link>', '<a>', '<href>', '<url>'],
+    answerKey: '<a>',
+  },
+  {
+    prompt: 'What is the primary function of an Operating System kernel?',
+    options: ['Manage hardware resources', 'Render web pages', 'Compile TypeScript', 'Send emails'],
+    answerKey: 'Manage hardware resources',
+  },
+  {
+    prompt: 'Which gas is most abundant in Earth’s atmosphere?',
+    options: ['Oxygen', 'Carbon Dioxide', 'Nitrogen', 'Argon'],
+    answerKey: 'Nitrogen',
+  },
+  {
+    prompt: 'In pedagogy, Bloom’s Taxonomy classifies:',
+    options: ['Learning objectives', 'School budgets', 'Classroom furniture', 'Exam timetables'],
+    answerKey: 'Learning objectives',
+  },
+  {
+    prompt: 'Which command stages all modified files in Git?',
+    options: ['git commit', 'git add .', 'git push', 'git status'],
+    answerKey: 'git add .',
+  },
+  {
+    prompt: 'What does RAM stand for?',
+    options: ['Random Access Memory', 'Read Always Memory', 'Rapid Action Module', 'Run Application Memory'],
+    answerKey: 'Random Access Memory',
+  },
+  {
+    prompt: 'Which vitamin is primarily produced when human skin is exposed to sunlight?',
+    options: ['Vitamin A', 'Vitamin C', 'Vitamin D', 'Vitamin K'],
+    answerKey: 'Vitamin D',
+  },
+  {
+    prompt: 'In civil engineering, concrete is strongest under:',
+    options: ['Tension', 'Compression', 'Torsion', 'Shear'],
+    answerKey: 'Compression',
+  },
+  {
+    prompt: 'Which HTTP status code indicates "Not Found"?',
+    options: ['200', '301', '404', '500'],
+    answerKey: '404',
+  },
+  {
+    prompt: 'What is the SI unit of electrical resistance?',
+    options: ['Volt', 'Ampere', 'Ohm', 'Watt'],
+    answerKey: 'Ohm',
+  },
+  {
+    prompt: 'Which soil type has the highest water retention capacity?',
+    options: ['Sandy soil', 'Clay soil', 'Loamy soil', 'Gravel'],
+    answerKey: 'Clay soil',
+  },
+  {
+    prompt: 'In entrepreneurship, a Minimum Viable Product (MVP) is built to:',
+    options: [
+      'Test core assumptions with minimal resources',
+      'Replace final marketing',
+      'Avoid customer feedback',
+      'Maximize initial cost',
+    ],
+    answerKey: 'Test core assumptions with minimal resources',
+  },
+  {
+    prompt: 'Which CSS property controls the space inside an element’s border?',
+    options: ['margin', 'padding', 'gap', 'outline'],
+    answerKey: 'padding',
+  },
+  {
+    prompt: 'What is the chemical symbol for Gold?',
+    options: ['Ag', 'Au', 'Fe', 'Gd'],
+    answerKey: 'Au',
+  },
+  {
+    prompt: 'Which type of testing verifies individual functions or modules in isolation?',
+    options: ['Unit Testing', 'Load Testing', 'Penetration Testing', 'Alpha Testing'],
+    answerKey: 'Unit Testing',
+  },
+  {
+    prompt: 'In hospitality management, HACCP stands for:',
+    options: [
+      'Hazard Analysis Critical Control Point',
+      'Hospitality And Catering Control Plan',
+      'Health Assessment Cleaning Protocol',
+      'Hazard Control Certification Program',
+    ],
+    answerKey: 'Hazard Analysis Critical Control Point',
+  },
+  {
+    prompt: 'Which key uniquely identifies a record in a database table?',
+    options: ['Foreign Key', 'Primary Key', 'Composite Index', 'Candidate Attribute'],
+    answerKey: 'Primary Key',
+  },
 ];
 
 export function generateProgrammeQuestions(programme: string, count: number): GeneratedQuestion[] {
