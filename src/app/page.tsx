@@ -68,10 +68,14 @@ export default function ClassTraKApp() {
   const [cheatFlags, setCheatFlags] = useState(0);
   const [writtenAns, setWrittenAns] = useState('');
   const [aiFlagMsg, setAiFlagMsg] = useState('');
-  const [mountedQuestions, setMountedQuestions] = useState<
+  const [quizQuestions, setQuizQuestions] = useState<
+    { id: string; prompt: string; options: string[]; answerKey: string }[]
+  >([]);
+  const [midsemQuestions, setMidsemQuestions] = useState<
     { id: string; prompt: string; options: string[]; answerKey: string }[]
   >([]);
   const [studentAnswers, setStudentAnswers] = useState<Record<string, string>>({});
+  const [examRule, setExamRule] = useState('All answers must be CAPS');
   const [manualPrompt, setManualPrompt] = useState('');
   const [manualOptions, setManualOptions] = useState('Option A, Option B, Option C, Option D');
   const [manualKey, setManualKey] = useState('Option A');
@@ -112,6 +116,9 @@ export default function ClassTraKApp() {
     midsem: 1,
     chat: 2,
   });
+
+  const mountedQuestions = view === 'midsem' ? midsemQuestions : quizQuestions;
+  const setMountedQuestions = view === 'midsem' ? setMidsemQuestions : setQuizQuestions;
 
   const openSection = (targetView: View) => {
     setNotifications((prev) => ({ ...prev, [targetView]: 0 }));
@@ -1469,6 +1476,21 @@ export default function ClassTraKApp() {
                 </div>
                 <div>
                   <label className="block text-[11px] font-bold text-slate-600">
+                    Answer Rule (Visible to Students)
+                  </label>
+                  <select
+                    value={examRule}
+                    onChange={(e) => setExamRule(e.target.value)}
+                    className="w-full p-2 rounded border bg-white text-xs font-bold"
+                  >
+                    <option value="All answers must be CAPS">All answers must be CAPS</option>
+                    <option value="All answers must be lowercase">All answers must be lowercase</option>
+                    <option value="First letter must be CAPS">First letter must be CAPS</option>
+                    <option value="No special formatting rules">No special formatting rules</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-600">
                     Lecturer Answer Key (for Auto-Mark)
                   </label>
                   <input
@@ -1547,6 +1569,9 @@ export default function ClassTraKApp() {
               </div>
             )}
 
+            <div className="p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-[11px] font-bold text-amber-900">
+              📋 Exam Rule: {examRule}
+            </div>
             <div className="p-2.5 rounded-lg bg-red-50 border border-red-200 text-[11px] font-bold text-red-700">
               Anti-Cheat Active: Copy/Paste/Right-Click Blocked • Tab-Switch Flags: {cheatFlags}
             </div>
@@ -1590,17 +1615,37 @@ export default function ClassTraKApp() {
                       </select>
                     </div>
                   ) : (
-                    <select
-                      value={studentAnswers[q.id] ?? q.options[0]}
-                      onChange={(e) =>
-                        setStudentAnswers((prev) => ({ ...prev, [q.id]: e.target.value }))
-                      }
-                      className="w-full p-2.5 rounded-lg border bg-white text-xs"
-                    >
-                      {q.options.map((opt) => (
-                        <option key={opt} value={opt}>{opt}</option>
-                      ))}
-                    </select>
+                    <div className="grid grid-cols-1 gap-1.5 pt-1">
+                      {q.options.map((opt, optIdx) => {
+                        const letter = String.fromCharCode(65 + optIdx);
+                        const chosen = studentAnswers[q.id];
+                        const isChosen = chosen === opt;
+                        const isLocked = Boolean(chosen);
+                        const isCorrect = opt === q.answerKey;
+                        let btnClass = 'bg-white border-slate-200 text-slate-800 hover:bg-slate-100';
+                        if (isChosen) {
+                          btnClass = isCorrect
+                            ? 'bg-[#146B3A] border-[#146B3A] text-white'
+                            : 'bg-red-600 border-red-600 text-white';
+                        }
+                        return (
+                          <button
+                            key={opt}
+                            type="button"
+                            disabled={isLocked}
+                            onClick={() =>
+                              setStudentAnswers((prev) => ({ ...prev, [q.id]: opt }))
+                            }
+                            className={`w-full text-left px-3 py-2 rounded-lg border text-xs font-semibold transition ${btnClass} ${
+                              isLocked ? 'cursor-not-allowed' : 'cursor-pointer'
+                            }`}
+                          >
+                            <span className="font-extrabold mr-2">{letter}.</span>
+                            {opt}
+                          </button>
+                        );
+                      })}
+                    </div>
                   )}
                 </div>
               ))}
