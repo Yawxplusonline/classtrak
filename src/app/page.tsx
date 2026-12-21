@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   Calculator,
@@ -93,6 +93,9 @@ export default function ClassTraKApp() {
   const [presentStudents, setPresentStudents] = useState<AppUser[]>([DEMO_USERS[0], DEMO_USERS[1]]);
   const [absentStudents, setAbsentStudents] = useState<AppUser[]>([DEMO_USERS[2]]);
   const [attendanceSavedMsg, setAttendanceSavedMsg] = useState('');
+  const [gpsCoords, setGpsCoords] = useState<string>('');
+  const [cameraActive, setCameraActive] = useState(false);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
   const [notifications, setNotifications] = useState<Record<string, number>>({
     timetable: 1,
     nextclass: 1,
@@ -676,6 +679,51 @@ export default function ClassTraKApp() {
                 </div>
               </div>
             )}
+            {user.loginRole === 'Student' && (
+              <div className="space-y-3">
+                <button
+                  onClick={async () => {
+                    if (navigator.geolocation) {
+                      navigator.geolocation.getCurrentPosition(
+                        (pos) =>
+                          setGpsCoords(
+                            `${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)}`
+                          ),
+                        () => setGpsCoords('GPS permission denied')
+                      );
+                    }
+                    try {
+                      const stream = await navigator.mediaDevices.getUserMedia({
+                        video: { facingMode: 'environment' },
+                      });
+                      setCameraActive(true);
+                      setTimeout(() => {
+                        if (videoRef.current) videoRef.current.srcObject = stream;
+                      }, 100);
+                    } catch {
+                      setScanMsg('Camera permission denied or unavailable.');
+                    }
+                  }}
+                  className="w-full py-3 rounded-lg bg-[#0A2342] text-white font-bold text-sm cursor-pointer"
+                >
+                  Open Phone Camera &amp; Verify GPS Location
+                </button>
+                {gpsCoords && (
+                  <p className="text-xs font-bold text-[#146B3A]">
+                    📍 Phone GPS: {gpsCoords}
+                  </p>
+                )}
+                {cameraActive && (
+                  <video
+                    ref={videoRef}
+                    autoPlay
+                    playsInline
+                    muted
+                    className="w-full max-h-56 rounded-xl border bg-black object-cover"
+                  />
+                )}
+              </div>
+            )}
             <button
               onClick={() =>
                 setScanMsg(
@@ -718,6 +766,37 @@ export default function ClassTraKApp() {
                 {attendanceSavedMsg && (
                   <p className="text-xs font-bold text-[#146B3A]">{attendanceSavedMsg}</p>
                 )}
+                <div className="p-3 rounded-xl bg-slate-50 border space-y-2">
+                  <div className="font-bold text-xs text-[#0A2342]">
+                    Manual Attendance (Click to Mark Present / Absent)
+                  </div>
+                  {DEMO_USERS.filter((u) => u.loginRole === 'Student').map((s) => {
+                    const isPresent = presentStudents.some((p) => p.id === s.id);
+                    return (
+                      <div key={s.id} className="flex items-center justify-between text-xs">
+                        <span>
+                          {s.name} ({s.indexNumber})
+                        </span>
+                        <button
+                          onClick={() => {
+                            if (isPresent) {
+                              setPresentStudents((prev) => prev.filter((p) => p.id !== s.id));
+                              setAbsentStudents((prev) => [...prev, s]);
+                            } else {
+                              setAbsentStudents((prev) => prev.filter((a) => a.id !== s.id));
+                              setPresentStudents((prev) => [...prev, s]);
+                            }
+                          }}
+                          className={`px-3 py-1 rounded-lg text-white font-bold cursor-pointer ${
+                            isPresent ? 'bg-[#146B3A]' : 'bg-red-600'
+                          }`}
+                        >
+                          {isPresent ? 'Present' : 'Absent'}
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
                     <div className="font-bold text-xs text-[#146B3A] mb-1">
