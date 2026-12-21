@@ -1,58 +1,188 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <!--
-    If you are serving your web app in a path other than the root, change the
-    href value below to reflect the base path you are serving from.
-
-    The path provided below has to start and end with a slash "/" in order for
-    it to work correctly.
-
-    For more details:
-    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
-
-    This is a placeholder for base href that will be replaced by the value of
-    the `--base-href` argument provided to `flutter build`.
-  -->
-  <base href="$FLUTTER_BASE_HREF">
-
-  <meta charset="UTF-8">
-  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="A new Flutter project.">
-
-  <!--
-    Uncomment the tag below to lay the app out underneath the parts of the
-    screen that the device obstructs, such as a display cutout, the rounded
-    corners of the screen, or a home indicator.
-
-    Without it, the browser keeps the app clear of them, and `SafeArea` and
-    `MediaQuery.paddingOf` report no padding. With it, the app covers the whole
-    screen, and it is up to the app to keep its own content out of the way,
-    which is what `SafeArea` is for.
-  -->
-  <!-- <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"> -->
-
-  <!-- iOS meta tags & icons -->
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="classtrak">
-  <link rel="apple-touch-icon" href="icons/Icon-192.png">
-
-  <!-- Favicon -->
-  <link rel="icon" type="image/png" href="favicon.png"/>
-
-  <title>classtrak</title>
-  <link rel="manifest" href="manifest.json">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ClassTraK - Design And Build By PrimeSource Technologies</title>
+<link rel="manifest" href="manifest.json">
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#E8E8E8}
+.phone{max-width:430px;margin:auto;background:#fff;min-height:100vh;border:2px solid #333}
+header{background:#0A2342;color:#fff;text-align:center;padding:18px 10px}
+header h1{margin:0;font-size:30px} header p{color:#FFC72C;font-size:12px;margin:4px 0}
+footer{text-align:center;padding:14px;color:#0A2342;font-weight:bold;font-size:13px;border-top:1px solid #ddd}
+footer span{color:#666;font-weight:normal;font-size:11px}
+.page{display:none;padding:16px} .page.active{display:block}
+.card{background:#FFF8DC;border:1px solid #ddd;padding:12px;margin-bottom:12px;border-radius:8px}
+input,select{width:100%;padding:12px;margin:6px 0 12px;border:1px solid #0A2342;border-radius:6px;font-size:15px}
+button{width:100%;padding:14px;background:#006B3F;color:#fff;border:0;border-radius:6px;font-size:16px;font-weight:bold;margin:6px 0;cursor:pointer}
+button.red{background:#B00020} button.blue{background:#0A2342}
+.small{color:#006B3F;font-weight:bold;margin:8px 0;cursor:pointer}
+.badge{background:#0A2342;color:#fff;padding:3px 8px;border-radius:12px;font-size:11px}
+.qr{font-size:32px;text-align:center;background:#000;color:#0f0;padding:20px;letter-spacing:3px;border-radius:8px}
+table{width:100%;border-collapse:collapse} td,th{border:1px solid #ddd;padding:8px;font-size:13px} th{background:#0A2342;color:#fff}
+.chatbox{border:1px solid #ddd;height:140px;overflow:auto;padding:8px;background:#f9f9f9}
+</style>
 </head>
 <body>
-  <!--
-    You can customize the "flutter_bootstrap.js" script.
-    This is useful to provide a custom configuration to the Flutter loader
-    or to give the user feedback during the initialization process.
+<div class="phone">
+<header><h1>ClassTraK</h1><p>Track Your Class. Track Your CA. Track Your Success.</p></header>
 
-    For more details:
-    * https://docs.flutter.dev/platform-integration/web/initialization
-  -->
-  <script src="flutter_bootstrap.js" async></script>
-</body>
-</html>
+<!-- LOGIN -->
+<div id="login" class="page active">
+<h2>Login - All Roles</h2>
+<label>Select Role:</label>
+<select id="role">
+<option>Student</option><option>Lecturer</option><option>Dean of Faculty</option><option>HOD</option><option>Department Admin / Secretary</option>
+</select>
+<label id="idLabel">Index Number</label>
+<input id="userId" placeholder="Student: UCC/2024/001 | Others: 055 123 4567">
+<label>4-PIN Code - Alphanumeric</label>
+<input id="pin" placeholder="e.g. K7M2" maxlength="4">
+<button onclick="login()">LOGIN TO ClassTraK</button>
+<p>One Phone = One Account | No Screenshot of QR</p>
+<div class="card"><b>Demo Login:</b><br>Student: Any Index + Any 4-PIN<br>Lecturer: Any Phone + Any 4-PIN</div>
+</div>
+
+<!-- STUDENT PROFILE SETUP -->
+<div id="profile" class="page">
+<h2>Student Profile Setup - Selection Only</h2>
+<label>Picture</label><input type="file" accept="image/*">
+<label>Phone Number</label><input placeholder="055 123 4567">
+<label>Programme</label><select><option>ITE</option><option>BSc IT</option><option>BSc Computer Science</option><option>B.Ed</option></select>
+<label>Level</label><select><option>Level 100</option><option>Level 200</option><option>Level 300</option><option>Level 400</option></select>
+<label>Class</label><select><option>A Class</option><option>B Class</option><option>C Class</option><option>D Class</option><option>E Class</option></select>
+<label>Role</label><select id="roleSelect"><option>Ordinary Student</option><option>Course Rep</option><option>Assistant Course Rep</option><option>EC</option><option>Gnatoc Rep</option><option>Treasurer</option><option>Organizer</option><option>PRO</option><option>Wocom</option><option>Sports / Games Rep</option></select>
+<button onclick="show('student')">COMPLETE PROFILE</button>
+</div>
+
+<!-- STUDENT -->
+<div id="student" class="page">
+<div class="card"><b>Kwadwo Appiah Jnr - <span class="badge">EC</span></b><br>ITE / Level 100 / E Class<br>Index: UCC/2024/001 | Phone: 055 123 4567</div>
+<div class="card"><b>My CA: <span id="caTotal">28</span> / 40</b><br>Use CA Calculator below</div>
+<div class="card"><b>Today:</b> Computing - Mr. Mensah<br>8:00-10:00 Hall 3 - ONGOING<br><b>Next:</b> Maths - 10:30 Hall 3</div>
+<button onclick="show('qr')">SCAN QR - MARK ATTENDANCE</button>
+<div class="small" onclick="show('timetable')">📅 My Timetable - Full Week</div>
+<div class="small" onclick="show('quiz')">📝 My Assignments / Quizzes - Auto Mark</div>
+<div class="small" onclick="show('chat')">💬 Chats - Class / Dept / Course Rep</div>
+<div class="small" onclick="show('ca')">🧮 CA Calculator - To 40</div>
+<button class="blue" onclick="show('login')">Logout</button>
+</div>
+
+<!-- LECTURER -->
+<div id="lecturer" class="page">
+<div class="card"><b>Mr. Mensah - Lecturer</b><br>ITE | Total: 145 Students (78 Male, 67 Female)</div>
+<div class="card"><b>Today:</b> Computing - E Class 8:00-10:00 Hall 3<br><b>Next:</b> Computing - A Class 12:00-2:00 Hall 1</div>
+<div class="card"><b>Attendance Today:</b> 38/45 | <b style="color:red">Flagged: 2</b><br>⚠️ Kwame Mensah - Double Scan - Kumasi - 055xxxx - UCC/2024/009 - E Class</div>
+<button onclick="show('qr')">START ATTENDANCE - QR (3 sec)</button>
+<div class="small" onclick="show('students')">👨‍🎓 My Students - Picture, Index, Phone, Class</div>
+<div class="small" onclick="show('ca')">🧮 CA Sheet - Live /40 + Download</div>
+<div class="small" onclick="show('quiz')">📝 Create Quiz / Assignment / Mid-Sem</div>
+<div class="small" onclick="show('chat')">💬 Chats - 1-to-1</div>
+<button class="blue" onclick="show('login')">Logout</button>
+</div>
+
+<!-- DEAN / HOD / ADMIN -->
+<div id="dean" class="page"><div class="card"><b>Dr. Mensah - Dean of Faculty</b><br>Faculty of Education<br>Total: 4,500 Students | Depts: 4 | Lecturers: 120</div><button onclick="alert('Broadcast sent to Whole Faculty')">BROADCAST TO WHOLE FACULTY</button><div class="small" onclick="show('chat')">Chat HODs / Admins</div><button class="blue" onclick="show('login')">Logout</button></div>
+<div id="hod" class="page"><div class="card"><b>Mr. Owusu - HOD</b><br>ITE Department<br>Total: 1,240 Students (680M, 560F) | Lecturers: 32</div><button onclick="alert('Broadcast sent to Whole Department')">BROADCAST TO WHOLE DEPARTMENT</button><div class="small" onclick="show('chat')">Chat Dean / Admin / Course Reps</div><button class="blue" onclick="show('login')">Logout</button></div>
+<div id="admin" class="page"><div class="card"><b>Madam Ama - Department Admin / Secretary</b><br>ITE Department<br>Pending: 12 Students, 2 Lecturers, 3 Course Reps</div><button onclick="alert('Timetable Upload - Course Rep Only')">UPLOAD TIMETABLE</button><div class="small">Add Student / Lecturer / Programme / Class</div><button class="blue" onclick="show('login')">Logout</button></div>
+
+<!-- QR -->
+<div id="qr" class="page">
+<h2>QR Attendance - Changes Every 3 Sec</h2>
+<div class="qr" id="qrCode">CT-8821</div>
+<p id="qrTimer">Changing in 3 sec... | Lecturer must be in Hall | Student must be in Hall | No Screenshot</p>
+<p style="color:red">⚠️ Flag: Double scan / Outside hall = Show to Lecturer with Index, Phone, Class, Programme, Exact Location</p>
+<button onclick="alert('Attendance Marked! +1')">SIMULATE STUDENT SCAN</button>
+<button class="blue" onclick="back()">Back</button>
+</div>
+
+<!-- CA -->
+<div id="ca" class="page">
+<h2>CA Calculator - Total 40</h2>
+<p>Lecturer can change marks, add/remove components. App auto-scales to 40.</p>
+<label>Attendance /20</label><input type="number" id="a1" value="16" oninput="calcCA()">
+<label>Quizzes /20</label><input type="number" id="a2" value="15" oninput="calcCA()">
+<label>Assignment /20</label><input type="number" id="a3" value="18" oninput="calcCA()">
+<label>Mid-Sem /20</label><input type="number" id="a4" value="14" oninput="calcCA()">
+<label>Class Contribution /20</label><input type="number" id="a5" value="17" oninput="calcCA()">
+<h3>Raw: <span id="raw">80</span>/100 | Final CA: <span id="finalCA">32</span>/40</h3>
+<p id="warn" style="color:red"></p>
+<button onclick="downloadCA()">DOWNLOAD CA SHEET - PDF / EXCEL / CSV</button>
+<button class="blue" onclick="back()">Back</button>
+</div>
+
+<!-- STUDENTS LIST -->
+<div id="students" class="page"><h2>My Students</h2>
+<table><tr><th>Picture</th><th>Name / Index / Phone / Class</th></tr>
+<tr><td>📷</td><td><b>Kwadwo Appiah - EC</b><br>UCC/2024/001 | 0551234567<br>ITE / L100 / E Class</td></tr>
+<tr><td>📷</td><td><b>Ama Serwaa - Course Rep</b><br>UCC/2024/045 | 0559876543<br>ITE / L100 / E Class</td></tr></table>
+<button class="blue" onclick="back()">Back</button></div>
+
+<!-- QUIZ -->
+<div id="quiz" class="page"><h2>Quiz / Assignment / Mid-Sem - Auto Mark</h2>
+<p><b>Q1:</b> What is 5 x 3?</p>
+<select id="q1"><option>12</option><option>15</option><option>18</option></select>
+<p><b>Q2:</b> RFID in full?</p><select id="q2"><option>Radio Frequency Identification</option><option>Radio Fast ID</option></select>
+<button onclick="markQuiz()">SUBMIT - AUTO MARK</button><h3 id="quizRes"></h3>
+<button class="blue" onclick="back()">Back</button></div>
+
+<!-- TIMETABLE -->
+<div id="timetable" class="page"><h2>Timetable - Uploaded by Course Rep</h2>
+<table><tr><th>Day</th><th>Time</th><th>Course</th><th>Lecturer</th></tr>
+<tr><td>Mon</td><td>8-10am</td><td>Computing</td><td>Mr. Mensah - Hall 3</td></tr>
+<tr><td>Mon</td><td>10:30-12:30</td><td>Maths</td><td>Madam Owusu - Hall 3</td></tr>
+<tr><td>Tue</td><td>8-10am</td><td>English</td><td>Mr. Boateng - Hall 2</td></tr></table>
+<p>🔔 Notify: Class starting in 15 mins, Class ending, Next class</p>
+<button class="blue" onclick="back()">Back</button></div>
+
+<!-- CHAT -->
+<div id="chat" class="page"><h2>Chat - 1-to-1 Only</h2>
+<p><b>Rules:</b> EC ❌ CANNOT chat Lecturer / HOD / Dean. Only Course Rep + Assistant Course Rep ✅ can chat Lecturer. Lecturer ✅ can chat ANY student / Executive.</p>
+<label>Chat With:</label><select id="chatTo" onchange="checkChat()"><option>Course Rep - Ama Serwaa</option><option>Assistant Course Rep - Kwame</option><option>EC - Kwadwo</option><option>Lecturer - Mr. Mensah</option><option>HOD - Mr. Owusu</option></select>
+<p id="chatWarn" style="color:red"></p>
+<div class="chatbox" id="chatBox">Course Rep: Hello, class starts 8am<br>You: Noted, thanks.</div>
+<input id="chatMsg" placeholder="Type message...">
+<button onclick="sendChat()">SEND</button>
+<button class="blue" onclick="back()">Back</button></div>
+
+<footer>Design And Build By<br>PrimeSource Technologies<br><span>ClassTraK © 2026 - University Campus App</span></footer>
+</div>
+
+<script>
+let lastPage='login';
+function show(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');lastPage=id;window.scrollTo(0,0)}
+function back(){show(lastPage==='qr'||lastPage==='ca'?'student':'student')}
+function login(){
+  let r=document.getElementById('role').value, pin=document.getElementById('pin').value, uid=document.getElementById('userId').value;
+  if(pin.length!==4){alert('PIN must be 4 alphanumeric, e.g. K7M2');return}
+  if(r==='Student'){ if(!uid){alert('Enter Index Number');return} show('profile'); }
+  else if(r==='Lecturer') show('lecturer');
+  else if(r==='Dean of Faculty') show('dean');
+  else if(r==='HOD') show('hod');
+  else show('admin');
+}
+// CA: (total/100)*40
+function calcCA(){
+  let t=+a1.value+ +a2.value+ +a3.value+ +a4.value+ +a5.value;
+  document.getElementById('raw').innerText=t;
+  let f=(t/100*40).toFixed(1); document.getElementById('finalCA').innerText=f; document.getElementById('caTotal').innerText=f;
+  document.getElementById('warn').innerText = f<20 ? '⚠️ WARNING: CA at risk - Notify student!' : '✅ CA Good';
+}
+function downloadCA(){alert('Downloading CA Sheet as PDF / Excel / CSV - ClassTraK')}
+// Quiz auto-mark
+function markQuiz(){let s=0; if(q1.value==='15')s+=10; if(q2.value.includes('Radio Frequency'))s+=10; document.getElementById('quizRes').innerText='Score: '+s+'/20 - Added to CA automatically!';}
+// QR changes every 3 sec
+setInterval(()=>{let c='CT-'+Math.floor(1000+Math.random()*9000); let e=document.getElementById('qrCode'); if(e) e.innerText=c;},3000);
+// Chat rules
+let myRole='EC'; // Change to test: EC, Course Rep, Lecturer
+function checkChat(){
+  let to=document.getElementById('chatTo').value;
+  let warn=document.getElementById('chatWarn');
+  if(myRole==='EC' && (to.includes('Lecturer')||to.includes('HOD'))){warn.innerText='⛔ EC CANNOT chat Lecturer/HOD. Only Course Rep & Assistant Course Rep can. Send via your Course Rep.'}
+  else warn.innerText='✅ Chat Allowed';
+}
+function sendChat(){let m=document.getElementById('chatMsg').value; if(!m)return; document.getElementById('chatBox').innerHTML+='<br>You: '+m; document.getElementById('chatMsg').value='';}
+calcCA(); checkChat();
+</script>
+</body></html>
