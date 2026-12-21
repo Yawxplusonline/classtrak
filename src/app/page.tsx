@@ -84,9 +84,9 @@ export default function ClassTraKApp() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col max-w-md mx-auto bg-white shadow-lg border-x border-slate-200">
+    <div className="min-h-screen flex flex-col w-full bg-[#F5F7FA]">
       {/* Header */}
-      <header className="bg-[#0A2342] text-white px-4 py-3 flex items-center justify-between">
+      <header className="bg-[#0A2342] text-white px-6 py-4 flex items-center justify-between shadow-md">
         <div className="flex items-center gap-2">
           {user && view !== 'dashboard' && (
             <button
@@ -119,7 +119,7 @@ export default function ClassTraKApp() {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 p-4 space-y-4">
+      <main className="flex-1 w-full max-w-6xl mx-auto p-6 space-y-6">
         {!user ? (
           <form onSubmit={handleLogin} className="space-y-4">
             <p className="text-sm font-semibold text-[#0A2342]">
@@ -189,7 +189,7 @@ export default function ClassTraKApp() {
               </div>
             )}
 
-            <div className="grid grid-cols-1 gap-2.5">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {(user.loginRole === 'Student' || user.loginRole === 'Lecturer') && (
                 <button
                   onClick={() => setView('qr')}
