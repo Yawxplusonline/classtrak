@@ -388,6 +388,12 @@ export default function ClassTraKApp() {
               </span>
             </div>
 
+            {user.loginRole === 'Lecturer' && (
+              <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-[#146B3A]">
+                Auto-Totals: 120 Students (72 Male, 48 Female) • {semester}
+              </div>
+            )}
+
             {user.loginRole === 'Department Admin / Secretary' && (
               <div className="p-3 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-900 font-medium">
                 Department Admin / Secretary: Manage students, lecturers &amp; timetable. CA editing is disabled.
@@ -964,7 +970,13 @@ export default function ClassTraKApp() {
                     </select>
                   </div>
                 )}
-                {user.loginRole === 'Department Admin / Secretary' && (
+                {user.loginRole === 'Lecturer' && (
+              <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-[#146B3A]">
+                Auto-Totals: 120 Students (72 Male, 48 Female) • {semester}
+              </div>
+            )}
+
+            {user.loginRole === 'Department Admin / Secretary' && (
                   <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-900">
                     Role (Fixed): Department Admin / Secretary
                   </div>
