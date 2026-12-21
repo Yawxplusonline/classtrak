@@ -97,8 +97,10 @@ export default function ClassTraKApp() {
   ]);
   const [uploadedResource, setUploadedResource] = useState('');
   const [manualCaOverride, setManualCaOverride] = useState<string>('');
-  const [lecturerClasses, setLecturerClasses] = useState('');
-  const [semester, setSemester] = useState<'Semester 1' | 'Semester 2' | ''>('');
+  const [lecturerClasses, setLecturerClasses] = useState(
+    'Accounting Principles L200 D Class, Accounting Principles L200 E Class, Accounting Principles L200 F Class, Accounting Principles L100 A Class, Accounting Principles L100 D Class'
+  );
+  const [semester, setSemester] = useState<'Semester 1' | 'Semester 2' | ''>('Semester 2');
   const [qrDurationMins, setQrDurationMins] = useState(10);
   const [presentStudents, setPresentStudents] = useState<AppUser[]>([DEMO_USERS[0], DEMO_USERS[1]]);
   const [absentStudents, setAbsentStudents] = useState<AppUser[]>([DEMO_USERS[2]]);
@@ -583,12 +585,12 @@ export default function ClassTraKApp() {
             </div>
 
             {user.loginRole === 'Lecturer' && (
-              <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-[#146B3A] space-y-1">
+              <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-[#146B3A] grid grid-cols-1 md:grid-cols-2 gap-2">
                 <div><span className="font-bold">Name:</span> {user.name}</div>
                 <div><span className="font-bold">Phone Number:</span> {user.phone}</div>
                 <div><span className="font-bold">Course Teaching:</span> {user.programme || 'None selected yet'}</div>
                 <div><span className="font-bold">Faculty:</span> {user.faculty || 'None selected yet'}</div>
-                <div>
+                <div className="md:col-span-2">
                   <span className="font-bold">Classes Teaching:</span>{' '}
                   {lecturerClasses || 'None selected yet'}
                 </div>
@@ -1344,12 +1346,12 @@ export default function ClassTraKApp() {
                   </div>
                 )}
                 {user.loginRole === 'Lecturer' && (
-              <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-[#146B3A] space-y-1">
+              <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-[#146B3A] grid grid-cols-1 md:grid-cols-2 gap-2">
                 <div><span className="font-bold">Name:</span> {user.name}</div>
                 <div><span className="font-bold">Phone Number:</span> {user.phone}</div>
                 <div><span className="font-bold">Course Teaching:</span> {user.programme || 'None selected yet'}</div>
                 <div><span className="font-bold">Faculty:</span> {user.faculty || 'None selected yet'}</div>
-                <div>
+                <div className="md:col-span-2">
                   <span className="font-bold">Classes Teaching:</span>{' '}
                   {lecturerClasses || 'None selected yet'}
                 </div>
