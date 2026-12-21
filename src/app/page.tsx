@@ -1482,6 +1482,22 @@ export default function ClassTraKApp() {
                     className="w-full p-2 rounded border bg-white text-xs"
                   />
                 </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const prog = user.programme ?? 'ITE';
+                    const generated = Array.from({ length: questionCount }, (_, i) => ({
+                      id: `gen_${i + 1}`,
+                      prompt: `[${prog}] Question ${i + 1}: Core concept check #${i + 1}`,
+                      options: ['Option A', 'Option B', 'Option C', 'Option D'],
+                      answerKey: 'Option A',
+                    }));
+                    setMountedQuestions(generated);
+                  }}
+                  className="w-full py-2 rounded-lg bg-[#146B3A] text-white text-xs font-bold cursor-pointer"
+                >
+                  Generate {questionCount} Questions for {user.programme ?? 'ITE'}
+                </button>
               </div>
             )}
 
@@ -1504,24 +1520,45 @@ export default function ClassTraKApp() {
               </button>
             )}
 
-            {mountedQuestions.map((q, idx) => (
-              <div key={q.id} className="space-y-1">
-                <p className="text-xs font-semibold">
-                  Q{idx + 1}: {q.prompt}
-                </p>
-                <select
-                  value={studentAnswers[q.id] ?? q.options[0]}
-                  onChange={(e) =>
-                    setStudentAnswers((prev) => ({ ...prev, [q.id]: e.target.value }))
-                  }
-                  className="w-full p-2.5 rounded-lg border text-xs"
-                >
-                  {q.options.map((opt) => (
-                    <option key={opt} value={opt}>{opt}</option>
-                  ))}
-                </select>
-              </div>
-            ))}
+            <div className="max-h-96 overflow-y-auto space-y-3 pr-1">
+              {mountedQuestions.map((q, idx) => (
+                <div key={q.id} className="space-y-1 p-2.5 rounded-lg bg-slate-50 border">
+                  <p className="text-xs font-semibold">
+                    Q{idx + 1}: {q.prompt}
+                  </p>
+                  {user.loginRole === 'Lecturer' ? (
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-bold text-[#146B3A]">Correct Answer:</span>
+                      <select
+                        value={q.answerKey}
+                        onChange={(e) => {
+                          const next = [...mountedQuestions];
+                          next[idx] = { ...q, answerKey: e.target.value };
+                          setMountedQuestions(next);
+                        }}
+                        className="p-1.5 rounded border bg-white text-xs font-bold"
+                      >
+                        {q.options.map((opt) => (
+                          <option key={opt} value={opt}>{opt}</option>
+                        ))}
+                      </select>
+                    </div>
+                  ) : (
+                    <select
+                      value={studentAnswers[q.id] ?? q.options[0]}
+                      onChange={(e) =>
+                        setStudentAnswers((prev) => ({ ...prev, [q.id]: e.target.value }))
+                      }
+                      className="w-full p-2.5 rounded-lg border bg-white text-xs"
+                    >
+                      {q.options.map((opt) => (
+                        <option key={opt} value={opt}>{opt}</option>
+                      ))}
+                    </select>
+                  )}
+                </div>
+              ))}
+            </div>
             <textarea
               value={writtenAns}
               onChange={(e) => setWrittenAns(e.target.value)}
