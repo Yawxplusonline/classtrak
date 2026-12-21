@@ -389,8 +389,9 @@ export default function ClassTraKApp() {
             </div>
 
             {user.loginRole === 'Lecturer' && (
-              <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-[#146B3A]">
-                Auto-Totals: 120 Students (72 Male, 48 Female) • {semester}
+              <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-[#146B3A] space-y-1">
+                <div>Classes Teaching: {lecturerClasses}</div>
+                <div>Auto-Totals: 120 Students (72 Male, 48 Female) • {semester}</div>
               </div>
             )}
 
@@ -971,8 +972,9 @@ export default function ClassTraKApp() {
                   </div>
                 )}
                 {user.loginRole === 'Lecturer' && (
-              <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-[#146B3A]">
-                Auto-Totals: 120 Students (72 Male, 48 Female) • {semester}
+              <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-[#146B3A] space-y-1">
+                <div>Classes Teaching: {lecturerClasses}</div>
+                <div>Auto-Totals: 120 Students (72 Male, 48 Female) • {semester}</div>
               </div>
             )}
 
