@@ -47,6 +47,7 @@ export default function SuperAdminPortal() {
   const [newIdOrPhone, setNewIdOrPhone] = useState('');
   const [newPin, setNewPin] = useState('');
   const [editingUserId, setEditingUserId] = useState<string | null>(null);
+  const [userSchools, setUserSchools] = useState<Record<string, string>>({});
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
@@ -442,6 +443,17 @@ export default function SuperAdminPortal() {
                               placeholder="Faculty"
                               className="p-2 rounded border bg-slate-50"
                             />
+                            <select
+                              value={userSchools[u.id] ?? schools[0]}
+                              onChange={(e) =>
+                                setUserSchools((prev) => ({ ...prev, [u.id]: e.target.value }))
+                              }
+                              className="p-2 rounded border bg-slate-50 md:col-span-3"
+                            >
+                              {schools.map((s) => (
+                                <option key={s} value={s}>{s}</option>
+                              ))}
+                            </select>
                           </div>
                         )}
                       </div>
