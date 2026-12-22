@@ -59,7 +59,15 @@ export default function ClassTraKApp() {
   const [identifier, setIdentifier] = useState('');
   const [pin, setPin] = useState('');
   const [error, setError] = useState('');
-  const [user, setUser] = useState<AppUser | null>(null);
+  const [user, setUser] = useState<AppUser | null>(() => {
+    if (typeof window === 'undefined') return null;
+    try {
+      const saved = localStorage.getItem('classtrak_user');
+      return saved ? (JSON.parse(saved) as AppUser) : null;
+    } catch {
+      return null;
+    }
+  });
   const [view, setView] = useState<View>('dashboard');
 
   // QR 3-second rotating token
@@ -412,6 +420,9 @@ export default function ClassTraKApp() {
   const handleLogout = () => {
     stopCamera();
     endCallFn?.();
+    try {
+      localStorage.removeItem('classtrak_user');
+    } catch {}
     setUser(null);
     setView('dashboard');
     setChatTarget(null);

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   BarChart3,
   Building2,
@@ -24,7 +24,14 @@ export default function SuperAdminPortal() {
   const [adminId, setAdminId] = useState('SUPERADMIN');
   const [pin, setPin] = useState('SA99');
   const [error, setError] = useState('');
-  const [authenticated, setAuthenticated] = useState(false);
+  const [authenticated, setAuthenticated] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    try {
+      return localStorage.getItem('classtrak_super_admin') === '1';
+    } catch {
+      return false;
+    }
+  });
 
   const [tab, setTab] = useState<AdminTab>('dashboard');
   const [tallyPeriod, setTallyPeriod] = useState<'Daily' | 'Monthly' | 'Semester'>('Daily');
@@ -43,6 +50,9 @@ export default function SuperAdminPortal() {
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
     if (adminId.trim().toUpperCase() === 'SUPERADMIN' && pin.trim().toUpperCase() === 'SA99') {
+      try {
+        localStorage.setItem('classtrak_super_admin', '1');
+      } catch {}
       setAuthenticated(true);
       setError('');
     } else {
@@ -81,7 +91,12 @@ export default function SuperAdminPortal() {
         </div>
         {authenticated && (
           <button
-            onClick={() => setAuthenticated(false)}
+            onClick={() => {
+              try {
+                localStorage.removeItem('classtrak_super_admin');
+              } catch {}
+              setAuthenticated(false);
+            }}
             className="inline-flex items-center gap-1.5 text-xs font-bold bg-white/15 hover:bg-white/25 px-3.5 py-1.5 rounded-lg cursor-pointer"
           >
             <LogOut className="w-4 h-4" /> Logout
