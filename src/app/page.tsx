@@ -14,6 +14,7 @@ import {
   ShieldAlert,
   UserCheck,
 } from 'lucide-react';
+import { ClassTrakLogo } from '@/components/ClassTrakLogo';
 import { QRCodeSVG } from 'qrcode.react';
 import { authenticateUser, DEMO_USERS, LOGIN_ROLES, registerUser } from '@/lib/auth';
 import {
@@ -450,12 +451,7 @@ export default function ClassTraKApp() {
             </button>
           )}
           <div className="flex items-center gap-2.5">
-            <div
-              style={{ borderColor: activeTheme.accent, color: activeTheme.accent }}
-              className="px-2 h-8 rounded-lg bg-white/15 flex items-center justify-center border font-extrabold text-[11px]"
-            >
-              {activeTheme.short}
-            </div>
+            <ClassTrakLogo size={38} accent={activeTheme.accent} />
             <div>
               <div className="text-sm font-extrabold tracking-wide uppercase">ClassTraK</div>
               {user && (
@@ -515,9 +511,7 @@ export default function ClassTraKApp() {
                   <span className="w-2 h-2 rounded-full bg-[#FFC72C]" />
                   {role} Portal
                 </span>
-                <div className="w-9 h-9 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center font-extrabold text-xs">
-                  CT
-                </div>
+                <ClassTrakLogo size={42} accent={activeTheme.accent} />
               </div>
               <h1 className="text-2xl font-extrabold leading-tight">
                 {role}

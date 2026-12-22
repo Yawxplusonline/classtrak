@@ -14,6 +14,7 @@ import {
   ShieldCheck,
   Users,
 } from 'lucide-react';
+import { ClassTrakLogo } from '@/components/ClassTrakLogo';
 import { DEMO_USERS, LOGIN_ROLES, registerUser } from '@/lib/auth';
 import { GHANA_UNIVERSITIES, LECTURER_COURSES, USTED_ALL_PROGRAMMES, USTED_FACULTIES } from '@/lib/usted-data';
 import { AppUser, LoginRole } from '@/lib/types';
@@ -77,9 +78,7 @@ export default function SuperAdminPortal() {
       {/* Top Green Header */}
       <header className="bg-[#146B3A] text-white px-6 py-3 flex items-center justify-between shadow">
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-white/15 border border-white/25 flex items-center justify-center font-extrabold text-xs">
-            CT
-          </div>
+          <ClassTrakLogo size={38} accent="#FFC72C" />
           <div>
             <div className="text-sm font-extrabold tracking-wide flex items-center gap-2">
               CLASSTRAK
