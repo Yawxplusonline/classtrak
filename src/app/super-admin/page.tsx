@@ -1,10 +1,10 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Lock, LogOut, ShieldCheck, Users } from 'lucide-react';
-import { DEMO_USERS } from '@/lib/auth';
+import { Lock, LogOut, Plus, ShieldCheck, Users } from 'lucide-react';
+import { DEMO_USERS, LOGIN_ROLES, registerUser } from '@/lib/auth';
 import { GHANA_UNIVERSITIES } from '@/lib/usted-data';
-import { AppUser } from '@/lib/types';
+import { AppUser, LoginRole } from '@/lib/types';
 
 export default function SuperAdminPortal() {
   const [adminId, setAdminId] = useState('SUPERADMIN');
@@ -13,6 +13,13 @@ export default function SuperAdminPortal() {
   const [authenticated, setAuthenticated] = useState(false);
   const [users, setUsers] = useState<AppUser[]>(DEMO_USERS);
   const [disabledIds, setDisabledIds] = useState<Record<string, boolean>>({});
+  const [schools, setSchools] = useState<string[]>(GHANA_UNIVERSITIES);
+  const [newSchool, setNewSchool] = useState('');
+  const [newRole, setNewRole] = useState<LoginRole>('Lecturer');
+  const [newName, setNewName] = useState('');
+  const [newIdOrPhone, setNewIdOrPhone] = useState('');
+  const [newPin, setNewPin] = useState('');
+  const [previewDashboard, setPreviewDashboard] = useState<LoginRole>('Student');
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
@@ -98,7 +105,7 @@ export default function SuperAdminPortal() {
               <div className="p-4 rounded-xl bg-white border shadow-sm">
                 <div className="text-xs font-bold text-slate-500">Universities Loaded</div>
                 <div className="text-2xl font-extrabold text-[#146B3A]">
-                  {GHANA_UNIVERSITIES.length}
+                  {schools.length}
                 </div>
               </div>
               <div className="p-4 rounded-xl bg-white border shadow-sm">
@@ -109,10 +116,111 @@ export default function SuperAdminPortal() {
               </div>
             </div>
 
+            {/* Add School & Add User */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="bg-white rounded-2xl border shadow-sm p-5 space-y-3">
+                <h2 className="font-bold text-sm text-[#0A2342] flex items-center gap-1.5">
+                  <Plus className="w-4 h-4" /> Add School (University)
+                </h2>
+                <input
+                  value={newSchool}
+                  onChange={(e) => setNewSchool(e.target.value)}
+                  placeholder="Enter University Name..."
+                  className="w-full p-2.5 rounded-xl border text-xs"
+                />
+                <button
+                  onClick={() => {
+                    if (!newSchool.trim()) return;
+                    setSchools((prev) => [newSchool.trim(), ...prev]);
+                    setNewSchool('');
+                  }}
+                  className="w-full py-2.5 rounded-xl bg-[#146B3A] text-white text-xs font-bold cursor-pointer"
+                >
+                  Add School
+                </button>
+              </div>
+
+              <div className="bg-white rounded-2xl border shadow-sm p-5 space-y-3">
+                <h2 className="font-bold text-sm text-[#0A2342] flex items-center gap-1.5">
+                  <Plus className="w-4 h-4" /> Add User (Lecturer / Student / HOD / Dean / Admin)
+                </h2>
+                <div className="grid grid-cols-2 gap-2">
+                  <select
+                    value={newRole}
+                    onChange={(e) => setNewRole(e.target.value as LoginRole)}
+                    className="p-2 rounded-lg border text-xs font-bold"
+                  >
+                    {LOGIN_ROLES.map((r) => (
+                      <option key={r} value={r}>{r}</option>
+                    ))}
+                  </select>
+                  <input
+                    value={newName}
+                    onChange={(e) => setNewName(e.target.value)}
+                    placeholder="Full Name"
+                    className="p-2 rounded-lg border text-xs"
+                  />
+                  <input
+                    value={newIdOrPhone}
+                    onChange={(e) => setNewIdOrPhone(e.target.value)}
+                    placeholder={newRole === 'Student' ? 'Index Number' : 'Phone Number'}
+                    className="p-2 rounded-lg border text-xs"
+                  />
+                  <input
+                    value={newPin}
+                    maxLength={4}
+                    onChange={(e) => setNewPin(e.target.value)}
+                    placeholder="4-Char PIN"
+                    className="p-2 rounded-lg border text-xs"
+                  />
+                </div>
+                <button
+                  onClick={() => {
+                    const created = registerUser(newRole, newName, newIdOrPhone, newPin);
+                    if (!created) return;
+                    setUsers((prev) => [...prev, created]);
+                    setNewName('');
+                    setNewIdOrPhone('');
+                    setNewPin('');
+                  }}
+                  className="w-full py-2.5 rounded-xl bg-[#0A2342] text-white text-xs font-bold cursor-pointer"
+                >
+                  Create {newRole}
+                </button>
+              </div>
+            </div>
+
+            {/* View All 5 Role Dashboards */}
+            <div className="bg-white rounded-2xl border shadow-sm p-5 space-y-3">
+              <h2 className="font-bold text-sm text-[#0A2342]">
+                Inspect All User Dashboards
+              </h2>
+              <div className="flex flex-wrap gap-2">
+                {LOGIN_ROLES.map((r) => (
+                  <button
+                    key={r}
+                    onClick={() => setPreviewDashboard(r)}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-bold border cursor-pointer ${
+                      previewDashboard === r
+                        ? 'bg-[#0A2342] text-[#FFC72C] border-[#0A2342]'
+                        : 'bg-slate-50 text-slate-700 border-slate-200'
+                    }`}
+                  >
+                    {r} Dashboard
+                  </button>
+                ))}
+              </div>
+              <div className="p-3 rounded-xl bg-slate-50 border text-xs text-slate-700">
+                <span className="font-bold text-[#0A2342]">{previewDashboard} Dashboard:</span>{' '}
+                {users.filter((u) => u.loginRole === previewDashboard).length} active accounts •
+                Full visibility enabled for Super Admin.
+              </div>
+            </div>
+
             <div className="bg-white rounded-2xl border shadow-sm p-5 space-y-3">
               <div className="flex items-center gap-2 font-bold text-[#0A2342]">
                 <Users className="w-5 h-5" />
-                <h2>All System Logins &amp; Accounts (Full Control)</h2>
+                <h2>All System Logins, PIN Codes &amp; Phone Numbers</h2>
               </div>
               <div className="divide-y">
                 {users.map((u) => {
@@ -126,8 +234,10 @@ export default function SuperAdminPortal() {
                         <div className="font-bold text-sm text-[#0A2342]">
                           {u.name} ({u.loginRole})
                         </div>
-                        <div className="text-slate-500">
-                          ID: {u.indexNumber ?? u.phone} • Status: {u.approvalStatus}
+                        <div className="text-slate-600 font-medium">
+                          ID/Phone: <span className="font-bold">{u.indexNumber ?? u.phone}</span> •
+                          PIN: <span className="font-mono font-bold text-[#0A2342]">{u.pin}</span> •
+                          Status: {u.approvalStatus}
                         </div>
                       </div>
                       <div className="flex items-center gap-2">
