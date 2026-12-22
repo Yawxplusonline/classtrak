@@ -98,8 +98,9 @@ export default function ClassTraKApp() {
   const [uploadedResource, setUploadedResource] = useState('');
   const [manualCaOverride, setManualCaOverride] = useState<string>('');
   const [lecturerClasses, setLecturerClasses] = useState(
-    'Accounting Principles L200 D Class, Accounting Principles L200 E Class, Accounting Principles L200 F Class, Accounting Principles L100 A Class, Accounting Principles L100 D Class'
+    'L200 D Class, L200 E Class, L200 F Class, L100 A Class, L100 D Class'
   );
+  const [activeClassStudents, setActiveClassStudents] = useState<string | null>(null);
   const [semester, setSemester] = useState<'Semester 1' | 'Semester 2' | ''>('Semester 2');
   const [qrDurationMins, setQrDurationMins] = useState(10);
   const [presentStudents, setPresentStudents] = useState<AppUser[]>([DEMO_USERS[0], DEMO_USERS[1]]);
@@ -590,9 +591,56 @@ export default function ClassTraKApp() {
                 <div><span className="font-bold">Phone Number:</span> {user.phone}</div>
                 <div><span className="font-bold">Course Teaching:</span> {user.programme || 'None selected yet'}</div>
                 <div><span className="font-bold">Faculty:</span> {user.faculty || 'None selected yet'}</div>
-                <div className="md:col-span-2">
-                  <span className="font-bold">Classes Teaching:</span>{' '}
-                  {lecturerClasses || 'None selected yet'}
+                <div className="md:col-span-2 space-y-1.5">
+                  <div>
+                    <span className="font-bold">Classes Teaching:</span>{' '}
+                    {lecturerClasses
+                      ? `${user.programme || 'Course'}: `
+                      : 'None selected yet'}
+                  </div>
+                  {lecturerClasses && (
+                    <div className="flex flex-wrap gap-1.5">
+                      {lecturerClasses.split(',').map((cls) => {
+                        const c = cls.trim();
+                        if (!c) return null;
+                        const selected = activeClassStudents === c;
+                        return (
+                          <button
+                            key={c}
+                            type="button"
+                            onClick={() =>
+                              setActiveClassStudents(selected ? null : c)
+                            }
+                            className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition cursor-pointer ${
+                              selected
+                                ? 'bg-[#0A2342] text-[#FFC72C] border-[#0A2342]'
+                                : 'bg-white text-[#146B3A] border-emerald-300 hover:bg-emerald-100'
+                            }`}
+                          >
+                            {c}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                  {activeClassStudents && (
+                    <div className="mt-2 p-3 rounded-lg bg-white border border-emerald-200 space-y-1">
+                      <div className="font-bold text-[11px] text-[#0A2342]">
+                        Students in {activeClassStudents} (Click to view CA):
+                      </div>
+                      {DEMO_USERS.filter((u) => u.loginRole === 'Student').map((s) => (
+                        <div
+                          key={s.id}
+                          className="flex items-center justify-between text-[11px] py-1 border-b last:border-0"
+                        >
+                          <span>
+                            {s.name} ({s.indexNumber}) • {s.phone}
+                          </span>
+                          <span className="font-bold text-[#146B3A]">CA: {finalCa} / 40</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
                 <div>
                   <span className="font-bold">Auto-Totals:</span>{' '}
@@ -1276,7 +1324,7 @@ export default function ClassTraKApp() {
                         <button
                           type="button"
                           onClick={() => {
-                            const item = `${user.programme ?? 'ITE'} L${lecLevel} ${lecClassLetter} Class`;
+                            const item = `L${lecLevel} ${lecClassLetter} Class`;
                             const existing = lecturerClasses
                               .split(',')
                               .map((s) => s.trim())
@@ -1351,9 +1399,56 @@ export default function ClassTraKApp() {
                 <div><span className="font-bold">Phone Number:</span> {user.phone}</div>
                 <div><span className="font-bold">Course Teaching:</span> {user.programme || 'None selected yet'}</div>
                 <div><span className="font-bold">Faculty:</span> {user.faculty || 'None selected yet'}</div>
-                <div className="md:col-span-2">
-                  <span className="font-bold">Classes Teaching:</span>{' '}
-                  {lecturerClasses || 'None selected yet'}
+                <div className="md:col-span-2 space-y-1.5">
+                  <div>
+                    <span className="font-bold">Classes Teaching:</span>{' '}
+                    {lecturerClasses
+                      ? `${user.programme || 'Course'}: `
+                      : 'None selected yet'}
+                  </div>
+                  {lecturerClasses && (
+                    <div className="flex flex-wrap gap-1.5">
+                      {lecturerClasses.split(',').map((cls) => {
+                        const c = cls.trim();
+                        if (!c) return null;
+                        const selected = activeClassStudents === c;
+                        return (
+                          <button
+                            key={c}
+                            type="button"
+                            onClick={() =>
+                              setActiveClassStudents(selected ? null : c)
+                            }
+                            className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition cursor-pointer ${
+                              selected
+                                ? 'bg-[#0A2342] text-[#FFC72C] border-[#0A2342]'
+                                : 'bg-white text-[#146B3A] border-emerald-300 hover:bg-emerald-100'
+                            }`}
+                          >
+                            {c}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                  {activeClassStudents && (
+                    <div className="mt-2 p-3 rounded-lg bg-white border border-emerald-200 space-y-1">
+                      <div className="font-bold text-[11px] text-[#0A2342]">
+                        Students in {activeClassStudents} (Click to view CA):
+                      </div>
+                      {DEMO_USERS.filter((u) => u.loginRole === 'Student').map((s) => (
+                        <div
+                          key={s.id}
+                          className="flex items-center justify-between text-[11px] py-1 border-b last:border-0"
+                        >
+                          <span>
+                            {s.name} ({s.indexNumber}) • {s.phone}
+                          </span>
+                          <span className="font-bold text-[#146B3A]">CA: {finalCa} / 40</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
                 <div>
                   <span className="font-bold">Auto-Totals:</span>{' '}
