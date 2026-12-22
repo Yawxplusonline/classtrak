@@ -296,10 +296,17 @@ export default function SuperAdminPortal() {
                                 .slice(0, 2)}
                             </div>
                             <div>
-                              <div className="font-bold text-sm text-slate-900">{u.name}</div>
+                              <div className="font-bold text-sm text-slate-900">
+                                {u.name} {u.profileRole ? `• ${u.profileRole}` : ''}
+                              </div>
                               <div className="text-[11px] text-slate-500">
                                 {u.loginRole} • {u.phone ?? u.indexNumber} • PIN:{' '}
                                 <span className="font-mono font-bold text-slate-800">{u.pin}</span>
+                              </div>
+                              <div className="text-[11px] text-slate-500">
+                                {u.faculty ?? 'Faculty not set'} • {u.department ?? 'Dept not set'} •{' '}
+                                {u.programme ?? 'Programme not set'}
+                                {u.level ? ` • L${u.level} ${u.classSection ?? ''}` : ''}
                               </div>
                             </div>
                           </div>

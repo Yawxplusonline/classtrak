@@ -68,6 +68,8 @@ export default function ClassTraKApp() {
   const [scanMsg, setScanMsg] = useState('');
   const [profileSaved, setProfileSaved] = useState('');
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+  const [profileEditCount, setProfileEditCount] = useState(0);
+  const isStudentProfileLocked = user?.loginRole === 'Student' && profileEditCount >= 3;
   const [assignmentFile, setAssignmentFile] = useState<string>('');
   const [assignmentSent, setAssignmentSent] = useState<string>('');
   const [quizAns1, setQuizAns1] = useState('15');
@@ -1250,6 +1252,19 @@ export default function ClassTraKApp() {
             <h2 className="text-lg font-extrabold text-[#0A2342]">
               {user.loginRole} Profile Setup (Selection Only)
             </h2>
+            {user.loginRole === 'Student' && (
+              <div
+                className={`p-3 rounded-xl border text-xs font-bold ${
+                  isStudentProfileLocked
+                    ? 'bg-red-50 border-red-200 text-red-700'
+                    : 'bg-amber-50 border-amber-200 text-amber-900'
+                }`}
+              >
+                {isStudentProfileLocked
+                  ? '🔒 Profile locked (3/3 edits used this semester). It will unlock automatically after the semester ends.'
+                  : `Profile Edits Remaining This Semester: ${3 - profileEditCount} / 3`}
+              </div>
+            )}
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1">
                 Profile Picture
@@ -1600,13 +1615,22 @@ export default function ClassTraKApp() {
               </>
             )}
             <button
+              disabled={isStudentProfileLocked}
               onClick={() => {
+                if (user.loginRole === 'Student') {
+                  if (profileEditCount >= 3) return;
+                  setProfileEditCount((c) => c + 1);
+                }
                 setProfileSaved('Profile saved!');
                 setView('dashboard');
               }}
-              className="w-full py-3 rounded-xl bg-[#146B3A] text-white font-bold cursor-pointer"
+              className={`w-full py-3 rounded-xl text-white font-bold ${
+                isStudentProfileLocked
+                  ? 'bg-slate-400 cursor-not-allowed'
+                  : 'bg-[#146B3A] cursor-pointer'
+              }`}
             >
-              SAVE PROFILE
+              {isStudentProfileLocked ? 'PROFILE LOCKED FOR SEMESTER' : 'SAVE PROFILE'}
             </button>
             {profileSaved && (
               <p className="text-sm font-bold text-[#146B3A]">{profileSaved}</p>
