@@ -560,99 +560,114 @@ export default function ClassTraKApp() {
           </div>
         ) : view === 'dashboard' ? (
           <div className="space-y-3">
-            <div className="p-4 rounded-xl bg-[#0A2342] text-white flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                {avatarUrl ? (
-                  <img
-                    src={avatarUrl}
-                    alt={user.name}
-                    className="w-12 h-12 rounded-full object-cover border-2 border-[#FFC72C]"
-                  />
-                ) : (
-                  <div className="w-12 h-12 rounded-full bg-white/15 flex items-center justify-center font-bold text-lg border-2 border-[#FFC72C]">
-                    {user.name[0]}
-                  </div>
-                )}
-                <div>
-                  <div className="font-bold text-lg">{user.name}</div>
-                  <div className="text-xs text-slate-300">
-                    {user.indexNumber ?? user.phone} • {user.department ?? user.faculty}
-                  </div>
-                </div>
-              </div>
-              <span className="px-2.5 py-1 rounded-full bg-[#FFC72C] text-[#0A2342] text-xs font-bold">
-                {user.profileRole ?? user.loginRole}
-              </span>
-            </div>
-
-            {user.loginRole === 'Lecturer' && (
-              <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-[#146B3A] grid grid-cols-1 md:grid-cols-2 gap-2">
-                <div><span className="font-bold">Name:</span> {user.name}</div>
-                <div><span className="font-bold">Phone Number:</span> {user.phone}</div>
-                <div><span className="font-bold">Course Teaching:</span> {user.programme || 'None selected yet'}</div>
-                <div><span className="font-bold">Faculty:</span> {user.faculty || 'None selected yet'}</div>
-                <div className="md:col-span-2 space-y-1.5">
-                  <div>
-                    <span className="font-bold">Classes Teaching:</span>{' '}
-                    {lecturerClasses
-                      ? `${user.programme || 'Course'}: `
-                      : 'None selected yet'}
-                  </div>
-                  {lecturerClasses && (
-                    <div className="flex flex-wrap gap-1.5">
-                      {lecturerClasses.split(',').map((cls) => {
-                        const c = cls.trim();
-                        if (!c) return null;
-                        const selected = activeClassStudents === c;
-                        return (
-                          <button
-                            key={c}
-                            type="button"
-                            onClick={() =>
-                              setActiveClassStudents(selected ? null : c)
-                            }
-                            className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition cursor-pointer ${
-                              selected
-                                ? 'bg-[#0A2342] text-[#FFC72C] border-[#0A2342]'
-                                : 'bg-white text-[#146B3A] border-emerald-300 hover:bg-emerald-100'
-                            }`}
-                          >
-                            {c}
-                          </button>
-                        );
-                      })}
+            <div className="p-5 rounded-xl bg-[#0A2342] text-white space-y-4">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  {avatarUrl ? (
+                    <img
+                      src={avatarUrl}
+                      alt={user.name}
+                      className="w-12 h-12 rounded-full object-cover border-2 border-[#FFC72C]"
+                    />
+                  ) : (
+                    <div className="w-12 h-12 rounded-full bg-white/15 flex items-center justify-center font-bold text-lg border-2 border-[#FFC72C]">
+                      {user.name[0]}
                     </div>
                   )}
-                  {activeClassStudents && (
-                    <div className="mt-2 p-3 rounded-lg bg-white border border-emerald-200 space-y-1">
-                      <div className="font-bold text-[11px] text-[#0A2342]">
-                        Students in {activeClassStudents} (Click to view CA):
+                  {user.loginRole !== 'Lecturer' && (
+                    <div>
+                      <div className="font-bold text-lg">{user.name}</div>
+                      <div className="text-xs text-slate-300">
+                        {user.indexNumber ?? user.phone} • {user.department ?? user.faculty}
                       </div>
-                      {DEMO_USERS.filter((u) => u.loginRole === 'Student').map((s) => (
-                        <div
-                          key={s.id}
-                          className="flex items-center justify-between text-[11px] py-1 border-b last:border-0"
-                        >
-                          <span>
-                            {s.name} ({s.indexNumber}) • {s.phone}
-                          </span>
-                          <span className="font-bold text-[#146B3A]">CA: {finalCa} / 40</span>
-                        </div>
-                      ))}
                     </div>
                   )}
                 </div>
-                <div>
-                  <span className="font-bold">Auto-Totals:</span>{' '}
-                  {lecturerClasses
-                    ? '120 Students (72 Male, 48 Female)'
-                    : '0 Students'}
-                </div>
-                <div>
-                  <span className="font-bold">Semester:</span> {semester || 'None selected yet'}
-                </div>
+                <span className="px-3 py-1 rounded-full bg-[#FFC72C] text-[#0A2342] text-xs font-bold">
+                  {user.profileRole ?? user.loginRole}
+                </span>
               </div>
-            )}
+
+              {user.loginRole === 'Lecturer' && (
+                <div className="pt-3 border-t border-white/15 text-xs grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                  <div>
+                    <span className="text-[#FFC72C] font-bold">Name:</span> {user.name}
+                  </div>
+                  <div>
+                    <span className="text-[#FFC72C] font-bold">Phone Number:</span> {user.phone}
+                  </div>
+                  <div>
+                    <span className="text-[#FFC72C] font-bold">Course Teaching:</span>{' '}
+                    {user.programme || 'None selected yet'}
+                  </div>
+                  <div>
+                    <span className="text-[#FFC72C] font-bold">Faculty:</span>{' '}
+                    {user.faculty || 'None selected yet'}
+                  </div>
+                  <div className="md:col-span-2 space-y-1.5">
+                    <div>
+                      <span className="text-[#FFC72C] font-bold">Classes Teaching:</span>{' '}
+                      {lecturerClasses
+                        ? `${user.programme || 'Course'}:`
+                        : 'None selected yet'}
+                    </div>
+                    {lecturerClasses && (
+                      <div className="flex flex-wrap gap-1.5">
+                        {lecturerClasses.split(',').map((cls) => {
+                          const c = cls.trim();
+                          if (!c) return null;
+                          const selected = activeClassStudents === c;
+                          return (
+                            <button
+                              key={c}
+                              type="button"
+                              onClick={() =>
+                                setActiveClassStudents(selected ? null : c)
+                              }
+                              className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition cursor-pointer ${
+                                selected
+                                  ? 'bg-[#FFC72C] text-[#0A2342] border-[#FFC72C]'
+                                  : 'bg-white/10 text-white border-white/25 hover:bg-white/20'
+                              }`}
+                            >
+                              {c}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+                    {activeClassStudents && (
+                      <div className="mt-2 p-3 rounded-lg bg-white text-slate-800 space-y-1">
+                        <div className="font-bold text-[11px] text-[#0A2342]">
+                          Students in {activeClassStudents} (CA):
+                        </div>
+                        {DEMO_USERS.filter((u) => u.loginRole === 'Student').map((s) => (
+                          <div
+                            key={s.id}
+                            className="flex items-center justify-between text-[11px] py-1 border-b last:border-0"
+                          >
+                            <span>
+                              {s.name} ({s.indexNumber}) • {s.phone}
+                            </span>
+                            <span className="font-bold text-[#146B3A]">CA: {finalCa} / 40</span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                  <div>
+                    <span className="text-[#FFC72C] font-bold">Auto-Totals:</span>{' '}
+                    {lecturerClasses
+                      ? '120 Students (72 Male, 48 Female)'
+                      : '0 Students'}
+                  </div>
+                  <div>
+                    <span className="text-[#FFC72C] font-bold">Semester:</span>{' '}
+                    {semester || 'None selected yet'}
+                  </div>
+                </div>
+              )}
+            </div>
 
             {user.loginRole === 'Department Admin / Secretary' && (
               <div className="p-3 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-900 font-medium">
