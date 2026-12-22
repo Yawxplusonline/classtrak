@@ -56,8 +56,8 @@ export default function ClassTraKApp() {
   const [title, setTitle] = useState('Mr.');
   const [fullName, setFullName] = useState('');
   const [role, setRole] = useState<LoginRole>('Student');
-  const [identifier, setIdentifier] = useState('UCC/2024/001');
-  const [pin, setPin] = useState('S123');
+  const [identifier, setIdentifier] = useState('');
+  const [pin, setPin] = useState('');
   const [error, setError] = useState('');
   const [user, setUser] = useState<AppUser | null>(null);
   const [view, setView] = useState<View>('dashboard');
@@ -369,11 +369,8 @@ export default function ClassTraKApp() {
   const handleRoleChange = (r: LoginRole) => {
     setRole(r);
     setError('');
-    if (r === 'Student') { setIdentifier('UCC/2024/001'); setPin('S123'); }
-    else if (r === 'Lecturer') { setIdentifier('0550000004'); setPin('L123'); }
-    else if (r === 'HOD') { setIdentifier('0550000002'); setPin('H123'); }
-    else if (r === 'Dean of Faculty') { setIdentifier('0550000001'); setPin('D123'); }
-    else { setIdentifier('0550000003'); setPin('A123'); }
+    setIdentifier('');
+    setPin('');
   };
 
   const handleLogin = (e: React.FormEvent) => {
