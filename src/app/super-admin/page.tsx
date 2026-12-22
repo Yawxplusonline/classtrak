@@ -418,25 +418,58 @@ export default function SuperAdminPortal() {
                   {users.map((u) => {
                     const isOff = Boolean(disabledIds[u.id]);
                     return (
-                      <div key={u.id} className="py-2.5 flex items-center justify-between gap-2">
+                      <div key={u.id} className="py-2.5 flex flex-wrap items-center justify-between gap-2">
                         <div>
                           <span className="font-bold">
                             {u.name} ({u.loginRole})
                           </span>
                           <span className="ml-2 font-mono text-slate-600">
-                            {u.indexNumber ?? u.phone} | PIN: <b>{u.pin}</b>
+                            {u.indexNumber ?? u.phone}
                           </span>
                         </div>
-                        <button
-                          onClick={() =>
-                            setDisabledIds((prev) => ({ ...prev, [u.id]: !prev[u.id] }))
-                          }
-                          className={`px-2.5 py-1 rounded text-white font-bold cursor-pointer ${
-                            isOff ? 'bg-[#146B3A]' : 'bg-red-600'
-                          }`}
-                        >
-                          {isOff ? 'Turn ON' : 'Turn OFF'}
-                        </button>
+                        <div className="flex items-center gap-2">
+                          <input
+                            value={u.pin}
+                            maxLength={4}
+                            onChange={(e) => {
+                              const val = e.target.value.toUpperCase();
+                              setUsers((prev) =>
+                                prev.map((item) =>
+                                  item.id === u.id ? { ...item, pin: val } : item
+                                )
+                              );
+                            }}
+                            className="w-16 p-1 text-center font-mono font-bold border rounded bg-slate-50"
+                            title="Edit 4-Char PIN"
+                          />
+                          <button
+                            onClick={() => {
+                              const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+                              const newPinVal = Array.from(
+                                { length: 4 },
+                                () => chars[Math.floor(Math.random() * chars.length)]
+                              ).join('');
+                              setUsers((prev) =>
+                                prev.map((item) =>
+                                  item.id === u.id ? { ...item, pin: newPinVal } : item
+                                )
+                              );
+                            }}
+                            className="px-2.5 py-1 rounded bg-[#0A2342] text-white font-bold cursor-pointer"
+                          >
+                            Reset PIN
+                          </button>
+                          <button
+                            onClick={() =>
+                              setDisabledIds((prev) => ({ ...prev, [u.id]: !prev[u.id] }))
+                            }
+                            className={`px-2.5 py-1 rounded text-white font-bold cursor-pointer ${
+                              isOff ? 'bg-[#146B3A]' : 'bg-red-600'
+                            }`}
+                          >
+                            {isOff ? 'Turn ON' : 'Turn OFF'}
+                          </button>
+                        </div>
                       </div>
                     );
                   })}
