@@ -1059,9 +1059,30 @@ export default function ClassTraKApp() {
                 )}
               </div>
             )}
-            {user.loginRole === 'Lecturer' && (
-              <div className="w-full py-3 rounded-lg bg-[#006B3F] text-white font-bold text-center">
-                ACTIVE (3s ROTATION)
+            {user.loginRole === 'Student' && (
+              <div className="space-y-3">
+                {cameraActive && (
+                  <video
+                    ref={videoRef}
+                    autoPlay
+                    playsInline
+                    muted
+                    className="w-full max-h-56 rounded-xl border bg-black object-cover"
+                  />
+                )}
+                <button
+                  onClick={() => {
+                    if (!insideHall) {
+                      setScanMsg('Rejected: GPS Outside Lecture Hall (50–100m).');
+                      return;
+                    }
+                    stopCamera();
+                    setScanMsg(`✅ Attendance Marked Present for ${user.name} (${qrToken})!`);
+                  }}
+                  className="w-full py-3.5 rounded-xl bg-[#146B3A] text-white font-bold text-sm cursor-pointer"
+                >
+                  Scan QR Code for Attendance
+                </button>
               </div>
             )}
             {scanMsg && <p className="text-sm font-bold text-[#0A2342]">{scanMsg}</p>}
