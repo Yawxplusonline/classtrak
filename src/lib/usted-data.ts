@@ -362,22 +362,36 @@ export const LECTURER_COURSES = [
 export interface UniversityTheme {
   primary: string;
   accent: string;
+  short: string;
 }
 
 export const UNIVERSITY_THEMES: Record<string, UniversityTheme> = {
   'Akenten Appiah-Menka University of Skills Training and Entrepreneurial Development (USTED)': {
     primary: '#146B3A',
     accent: '#FFC72C',
+    short: 'USTED',
   },
-  'University of Ghana (UG)': { primary: '#0A2342', accent: '#C59B27' },
+  'University of Ghana (UG)': { primary: '#0A2342', accent: '#C59B27', short: 'UG' },
   'Kwame Nkrumah University of Science and Technology (KNUST)': {
     primary: '#006837',
     accent: '#FDB913',
+    short: 'KNUST',
   },
-  'University of Cape Coast (UCC)': { primary: '#003366', accent: '#FFD700' },
-  'University of Education, Winneba (UEW)': { primary: '#800000', accent: '#FFC72C' },
-  'University for Development Studies (UDS)': { primary: '#006B3F', accent: '#FACC15' },
-  'Ashesi University': { primary: '#9E1B32', accent: '#F59E0B' },
+  'University of Cape Coast (UCC)': { primary: '#003366', accent: '#FFD700', short: 'UCC' },
+  'University of Education, Winneba (UEW)': { primary: '#800000', accent: '#FFC72C', short: 'UEW' },
+  'University for Development Studies (UDS)': { primary: '#006B3F', accent: '#FACC15', short: 'UDS' },
+  'University of Health and Allied Sciences (UHAS)': { primary: '#005B4F', accent: '#F59E0B', short: 'UHAS' },
+  'University of Mines and Technology (UMaT)': { primary: '#0F4C3A', accent: '#D4AF37', short: 'UMaT' },
+  'University of Energy and Natural Resources (UENR)': { primary: '#166534', accent: '#EAB308', short: 'UENR' },
+  'University of Professional Studies, Accra (UPSA)': { primary: '#1E3A8A', accent: '#FACC15', short: 'UPSA' },
+  'Ghana Institute of Management and Public Administration (GIMPA)': { primary: '#0F172A', accent: '#22C55E', short: 'GIMPA' },
+  'Accra Technical University (ATU)': { primary: '#003366', accent: '#F59E0B', short: 'ATU' },
+  'Kumasi Technical University (KsTU)': { primary: '#7F1D1D', accent: '#FACC15', short: 'KsTU' },
+  'Takoradi Technical University (TTU)': { primary: '#1E3A8A', accent: '#FACC15', short: 'TTU' },
+  'Ashesi University': { primary: '#9E1B32', accent: '#F59E0B', short: 'ASHESI' },
+  'Central University': { primary: '#6B21A8', accent: '#FACC15', short: 'CU' },
+  'Valley View University': { primary: '#1E40AF', accent: '#FBBF24', short: 'VVU' },
+  'Pentecost University': { primary: '#1D4ED8', accent: '#FDE047', short: 'PU' },
 };
 
 export const GHANA_UNIVERSITIES_BY_REGION: Record<string, string[]> = {

@@ -137,6 +137,7 @@ export default function ClassTraKApp() {
   const activeTheme = UNIVERSITY_THEMES[selectedUniversity] ?? {
     primary: '#146B3A',
     accent: '#FFC72C',
+    short: 'CT',
   };
 
   const mountedQuestions = view === 'midsem' ? midsemQuestions : quizQuestions;
@@ -430,8 +431,11 @@ export default function ClassTraKApp() {
             </button>
           )}
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center border border-white/25 font-extrabold text-sm">
-              CT
+            <div
+              style={{ borderColor: activeTheme.accent, color: activeTheme.accent }}
+              className="px-2 h-8 rounded-lg bg-white/15 flex items-center justify-center border font-extrabold text-[11px]"
+            >
+              {activeTheme.short}
             </div>
             <div>
               <div className="text-sm font-extrabold tracking-wide uppercase">ClassTraK</div>
