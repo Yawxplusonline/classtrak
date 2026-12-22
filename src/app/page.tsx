@@ -19,7 +19,9 @@ import { authenticateUser, DEMO_USERS, LOGIN_ROLES, registerUser } from '@/lib/a
 import {
   generateProgrammeQuestions,
   GHANA_UNIVERSITIES,
+  GHANA_UNIVERSITIES_BY_REGION,
   LECTURER_COURSES,
+  PROGRAMMES_BY_CAMPUS,
   UNIVERSITY_CAMPUSES,
   UNIVERSITY_THEMES,
   USTED_ALL_PROGRAMMES,
@@ -1297,8 +1299,12 @@ export default function ClassTraKApp() {
                 }}
                 className="w-full p-3 rounded-xl border border-slate-200 bg-white"
               >
-                {GHANA_UNIVERSITIES.map((u) => (
-                  <option key={u} value={u}>{u}</option>
+                {Object.entries(GHANA_UNIVERSITIES_BY_REGION).map(([region, unis]) => (
+                  <optgroup key={region} label={region}>
+                    {unis.map((u) => (
+                      <option key={u} value={u}>{u}</option>
+                    ))}
+                  </optgroup>
                 ))}
               </select>
             </div>
@@ -1324,11 +1330,12 @@ export default function ClassTraKApp() {
                 className="w-full p-3 rounded-xl border border-slate-200 bg-white"
               >
                 <option value="">-- Select --</option>
-                {(user.loginRole === 'Lecturer' ? LECTURER_COURSES : USTED_ALL_PROGRAMMES).map(
-                  (p) => (
-                    <option key={p} value={p}>{p}</option>
-                  )
-                )}
+                {(user.loginRole === 'Lecturer'
+                  ? LECTURER_COURSES
+                  : PROGRAMMES_BY_CAMPUS[selectedCampus] ?? USTED_ALL_PROGRAMMES
+                ).map((p) => (
+                  <option key={p} value={p}>{p}</option>
+                ))}
               </select>
             </div>
             {user.loginRole === 'Student' && (
