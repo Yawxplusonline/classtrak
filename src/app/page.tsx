@@ -567,10 +567,10 @@ export default function ClassTraKApp() {
                     <img
                       src={avatarUrl}
                       alt={user.name}
-                      className="w-12 h-12 rounded-full object-cover border-2 border-[#FFC72C]"
+                      className="w-20 h-20 rounded-full object-cover object-top border-2 border-[#FFC72C] shadow-md"
                     />
                   ) : (
-                    <div className="w-12 h-12 rounded-full bg-white/15 flex items-center justify-center font-bold text-lg border-2 border-[#FFC72C]">
+                    <div className="w-20 h-20 rounded-full bg-white/15 flex items-center justify-center font-bold text-2xl border-2 border-[#FFC72C] shadow-md">
                       {user.name[0]}
                     </div>
                   )}
