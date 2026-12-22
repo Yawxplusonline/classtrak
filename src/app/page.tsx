@@ -580,6 +580,12 @@ export default function ClassTraKApp() {
                       <div className="text-xs text-slate-300">
                         {user.indexNumber ?? user.phone} • {user.department ?? user.faculty}
                       </div>
+                      {user.loginRole === 'Student' && (
+                        <div className="text-xs font-bold text-[#FFC72C] mt-0.5">
+                          {user.programme ?? 'ITE'} • Level {user.level ?? '100'} • Class{' '}
+                          {user.classSection ?? 'E'}
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>
