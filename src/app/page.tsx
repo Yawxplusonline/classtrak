@@ -168,9 +168,63 @@ export default function ClassTraKApp() {
   const [callStatus, setCallStatus] = useState<'idle' | 'calling' | 'connected' | 'ended'>('idle');
   const [endCallFn, setEndCallFn] = useState<(() => void) | null>(null);
   const [chatInput, setChatInput] = useState('');
-  const [chatThreads, setChatThreads] = useState<Record<string, { sender: string; text: string }[]>>({});
+  const [chatThreads, setChatThreads] = useState<
+    Record<string, { id: string; sender: string; text: string; audioUrl?: string }[]>
+  >({});
   const [isRecordingPtt, setIsRecordingPtt] = useState(false);
   const [showEmojis, setShowEmojis] = useState(false);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const audioChunksRef = useRef<Blob[]>([]);
+  const recordLimitTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const startVoiceRecord = async (targetId: string) => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const recorder = new MediaRecorder(stream);
+      audioChunksRef.current = [];
+      recorder.ondataavailable = (e) => {
+        if (e.data.size > 0) audioChunksRef.current.push(e.data);
+      };
+      recorder.onstop = () => {
+        stream.getTracks().forEach((t) => t.stop());
+        const blob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
+        const url = URL.createObjectURL(blob);
+        const msgId = `vn_${Date.now()}`;
+        setChatThreads((prev) => ({
+          ...prev,
+          [targetId]: [
+            ...(prev[targetId] ?? []),
+            {
+              id: msgId,
+              sender: user?.name ?? 'Me',
+              text: '🎙️ Voice Note (max 1m • auto-deletes 5m after listening)',
+              audioUrl: url,
+            },
+          ],
+        }));
+      };
+      mediaRecorderRef.current = recorder;
+      recorder.start();
+      setIsRecordingPtt(true);
+      // Max 1 minute (60,000 ms)
+      recordLimitTimerRef.current = setTimeout(() => {
+        if (mediaRecorderRef.current?.state === 'recording') {
+          mediaRecorderRef.current.stop();
+          setIsRecordingPtt(false);
+        }
+      }, 60000);
+    } catch {
+      setIsRecordingPtt(false);
+    }
+  };
+
+  const stopVoiceRecord = () => {
+    if (recordLimitTimerRef.current) clearTimeout(recordLimitTimerRef.current);
+    if (mediaRecorderRef.current?.state === 'recording') {
+      mediaRecorderRef.current.stop();
+    }
+    setIsRecordingPtt(false);
+  };
 
   useEffect(() => {
     if (view !== 'qr' || user?.loginRole !== 'Student') return;
@@ -2044,9 +2098,29 @@ export default function ClassTraKApp() {
                         <p className="text-slate-400">No messages yet. Say hello or hold Push-to-Talk!</p>
                       ) : (
                         (chatThreads[target.id] ?? []).map((m, idx) => (
-                          <div key={idx}>
-                            <span className="font-bold text-[#0A2342]">{m.sender}: </span>
-                            <span>{m.text}</span>
+                          <div key={m.id ?? idx} className="space-y-1">
+                            <div>
+                              <span className="font-bold text-[#0A2342]">{m.sender}: </span>
+                              <span>{m.text}</span>
+                            </div>
+                            {m.audioUrl && (
+                              <audio
+                                controls
+                                src={m.audioUrl}
+                                className="h-8 w-full"
+                                onPlay={() => {
+                                  // Auto-delete 5 minutes (300,000 ms) after listening
+                                  setTimeout(() => {
+                                    setChatThreads((prev) => ({
+                                      ...prev,
+                                      [target.id]: (prev[target.id] ?? []).filter(
+                                        (item) => item.id !== m.id
+                                      ),
+                                    }));
+                                  }, 300000);
+                                }}
+                              />
+                            )}
                           </div>
                         ))
                       )}
@@ -2088,7 +2162,7 @@ export default function ClassTraKApp() {
                             ...prev,
                             [target.id]: [
                               ...(prev[target.id] ?? []),
-                              { sender: user.name, text: chatInput },
+                              { id: `msg_${Date.now()}`, sender: user.name, text: chatInput },
                             ],
                           }));
                           setChatInput('');
@@ -2098,33 +2172,15 @@ export default function ClassTraKApp() {
                         Send
                       </button>
                       <button
-                        onMouseDown={() => setIsRecordingPtt(true)}
-                        onMouseUp={() => {
-                          setIsRecordingPtt(false);
-                          setChatThreads((prev) => ({
-                            ...prev,
-                            [target.id]: [
-                              ...(prev[target.id] ?? []),
-                              { sender: user.name, text: '🎙️ [Voice Note sent via Push-to-Talk]' },
-                            ],
-                          }));
-                        }}
-                        onTouchStart={() => setIsRecordingPtt(true)}
-                        onTouchEnd={() => {
-                          setIsRecordingPtt(false);
-                          setChatThreads((prev) => ({
-                            ...prev,
-                            [target.id]: [
-                              ...(prev[target.id] ?? []),
-                              { sender: user.name, text: '🎙️ [Voice Note sent via Push-to-Talk]' },
-                            ],
-                          }));
-                        }}
+                        onMouseDown={() => startVoiceRecord(target.id)}
+                        onMouseUp={stopVoiceRecord}
+                        onTouchStart={() => startVoiceRecord(target.id)}
+                        onTouchEnd={stopVoiceRecord}
                         className={`px-3 py-2 rounded-lg text-white text-xs font-bold cursor-pointer ${
                           isRecordingPtt ? 'bg-red-600 animate-pulse' : 'bg-[#0A2342]'
                         }`}
                       >
-                        {isRecordingPtt ? 'Release to Send' : 'Hold to Talk'}
+                        {isRecordingPtt ? 'Recording (Max 1m)...' : 'Hold to Talk'}
                       </button>
                     </div>
                   </div>
