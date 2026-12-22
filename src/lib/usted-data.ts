@@ -510,3 +510,33 @@ export const UNIVERSITY_INDEX_FORMATS: Record<string, string> = {
   'University of Professional Studies, Accra (UPSA)': 'e.g. 10293847',
   'Ashesi University': 'e.g. 45672024',
 };
+
+const UNIVERSITY_INDEX_REGEX: Record<string, RegExp> = {
+  'Akenten Appiah-Menka University of Skills Training and Entrepreneurial Development (USTED)':
+    /^52\d{8}$/,
+  'University of Ghana (UG)': /^\d{8}$/,
+  'Kwame Nkrumah University of Science and Technology (KNUST)': /^\d{8}$/,
+  'University of Cape Coast (UCC)': /^[A-Z]{2,4}\/[A-Z]{2,4}\/\d{2}\/\d{4}$/i,
+  'University of Education, Winneba (UEW)': /^\d{9}$/,
+  'University for Development Studies (UDS)': /^UDS\/.+/i,
+  'University of Health and Allied Sciences (UHAS)': /^UHAS\/.+/i,
+  'University of Mines and Technology (UMaT)': /^UMAT\/.+/i,
+  'University of Energy and Natural Resources (UENR)': /^UE\d+/i,
+};
+
+export function validateUniversityIndex(
+  university: string,
+  indexNumber: string
+): { valid: boolean; message?: string } {
+  const trimmed = indexNumber.trim();
+  const regex = UNIVERSITY_INDEX_REGEX[university];
+  if (!regex) return { valid: true };
+  if (!regex.test(trimmed)) {
+    const expected = UNIVERSITY_INDEX_FORMATS[university] ?? 'valid university index';
+    return {
+      valid: false,
+      message: `Index Number "${trimmed}" does not match ${university}. Expected: ${expected}`,
+    };
+  }
+  return { valid: true };
+}

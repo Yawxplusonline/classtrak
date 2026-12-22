@@ -27,6 +27,7 @@ import {
   UNIVERSITY_THEMES,
   USTED_ALL_PROGRAMMES,
   USTED_FACULTIES,
+  validateUniversityIndex,
 } from '@/lib/usted-data';
 import { calculateFinalCa, defaultCaComponents } from '@/lib/ca-calculator';
 import { canStartChat } from '@/lib/chat-permissions';
@@ -378,6 +379,13 @@ export default function ClassTraKApp() {
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
     if (authMode === 'signup') {
+      if (role === 'Student') {
+        const check = validateUniversityIndex(selectedUniversity, identifier);
+        if (!check.valid) {
+          setError(check.message ?? 'Index number does not match selected school.');
+          return;
+        }
+      }
       const displayName =
         role === 'Lecturer' && fullName.trim()
           ? `${title} ${fullName.trim()}`
