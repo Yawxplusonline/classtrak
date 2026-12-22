@@ -23,6 +23,7 @@ import {
   LECTURER_COURSES,
   PROGRAMMES_BY_CAMPUS,
   UNIVERSITY_CAMPUSES,
+  UNIVERSITY_INDEX_FORMATS,
   UNIVERSITY_THEMES,
   USTED_ALL_PROGRAMMES,
   USTED_FACULTIES,
@@ -549,7 +550,11 @@ export default function ClassTraKApp() {
                   <input
                     value={identifier}
                     onChange={(e) => setIdentifier(e.target.value)}
-                    placeholder={role === 'Student' ? 'UCC/2024/001' : '0550000004'}
+                    placeholder={
+                      role === 'Student'
+                        ? UNIVERSITY_INDEX_FORMATS[selectedUniversity] ?? 'e.g. UCC/2024/001'
+                        : '0550000004'
+                    }
                     className="w-full p-3 rounded-xl border border-slate-200 bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#146B3A]"
                   />
                 </div>
@@ -1287,7 +1292,8 @@ export default function ClassTraKApp() {
             </div>
             {user.indexNumber && (
               <div className="p-3 rounded-xl bg-slate-50 border text-xs font-bold text-slate-600">
-                Index Number (Locked): {user.indexNumber}
+                Index Number (Locked): {user.indexNumber} • Format:{' '}
+                {UNIVERSITY_INDEX_FORMATS[selectedUniversity] ?? 'University Index'}
               </div>
             )}
             <div>

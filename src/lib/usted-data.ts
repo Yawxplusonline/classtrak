@@ -495,3 +495,18 @@ export const PROGRAMMES_BY_CAMPUS: Record<string, string[]> = {
     ...USTED_FACULTIES['Faculty of Education and General Studies (FEGS)'],
   ],
 };
+
+export const UNIVERSITY_INDEX_FORMATS: Record<string, string> = {
+  'Akenten Appiah-Menka University of Skills Training and Entrepreneurial Development (USTED)':
+    'e.g. 5211040001 or USTED/2024/001',
+  'University of Ghana (UG)': 'e.g. 10987654 (8-digit Student ID)',
+  'Kwame Nkrumah University of Science and Technology (KNUST)': 'e.g. 20876543 (8-digit Index)',
+  'University of Cape Coast (UCC)': 'e.g. PS/ITC/24/0001',
+  'University of Education, Winneba (UEW)': 'e.g. 202400123',
+  'University for Development Studies (UDS)': 'e.g. UDS/BIT/0001/24',
+  'University of Health and Allied Sciences (UHAS)': 'e.g. UHAS/2024/001',
+  'University of Mines and Technology (UMaT)': 'e.g. UMAT/CE/24/001',
+  'University of Energy and Natural Resources (UENR)': 'e.g. UE20012324',
+  'University of Professional Studies, Accra (UPSA)': 'e.g. 10293847',
+  'Ashesi University': 'e.g. 45672024',
+};
