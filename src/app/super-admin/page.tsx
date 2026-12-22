@@ -386,6 +386,14 @@ export default function SuperAdminPortal() {
                             >
                               {isDisabled ? 'Enable' : 'Disable'}
                             </button>
+                            <button
+                              onClick={() =>
+                                setUsers((prev) => prev.filter((item) => item.id !== u.id))
+                              }
+                              className="px-2.5 py-1 rounded bg-red-600 text-white font-bold cursor-pointer"
+                            >
+                              Delete
+                            </button>
                           </div>
                         </div>
                         {editingUserId === u.id && (
