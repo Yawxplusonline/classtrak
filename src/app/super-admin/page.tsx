@@ -46,6 +46,7 @@ export default function SuperAdminPortal() {
   const [newName, setNewName] = useState('');
   const [newIdOrPhone, setNewIdOrPhone] = useState('');
   const [newPin, setNewPin] = useState('');
+  const [editingUserId, setEditingUserId] = useState<string | null>(null);
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
@@ -348,7 +349,15 @@ export default function SuperAdminPortal() {
                             <div className="text-slate-400">Status</div>
                             <div className="font-bold">{u.approvalStatus}</div>
                           </div>
-                          <div className="text-right">
+                          <div className="text-right space-x-1.5">
+                            <button
+                              onClick={() =>
+                                setEditingUserId(editingUserId === u.id ? null : u.id)
+                              }
+                              className="px-2.5 py-1 rounded bg-[#146B3A] text-white font-bold cursor-pointer"
+                            >
+                              {editingUserId === u.id ? 'Done' : 'Edit'}
+                            </button>
                             <button
                               onClick={() =>
                                 setDisabledIds((prev) => ({ ...prev, [u.id]: !prev[u.id] }))
@@ -359,6 +368,82 @@ export default function SuperAdminPortal() {
                             </button>
                           </div>
                         </div>
+                        {editingUserId === u.id && (
+                          <div className="pt-3 border-t grid grid-cols-1 md:grid-cols-3 gap-2 text-xs">
+                            <input
+                              value={u.name}
+                              onChange={(e) =>
+                                setUsers((prev) =>
+                                  prev.map((item) =>
+                                    item.id === u.id ? { ...item, name: e.target.value } : item
+                                  )
+                                )
+                              }
+                              placeholder="Name"
+                              className="p-2 rounded border bg-slate-50"
+                            />
+                            <input
+                              value={u.phone ?? ''}
+                              onChange={(e) =>
+                                setUsers((prev) =>
+                                  prev.map((item) =>
+                                    item.id === u.id ? { ...item, phone: e.target.value } : item
+                                  )
+                                )
+                              }
+                              placeholder="Phone Number"
+                              className="p-2 rounded border bg-slate-50"
+                            />
+                            <input
+                              value={u.indexNumber ?? ''}
+                              onChange={(e) =>
+                                setUsers((prev) =>
+                                  prev.map((item) =>
+                                    item.id === u.id ? { ...item, indexNumber: e.target.value } : item
+                                  )
+                                )
+                              }
+                              placeholder="Index Number"
+                              className="p-2 rounded border bg-slate-50"
+                            />
+                            <input
+                              value={u.programme ?? ''}
+                              onChange={(e) =>
+                                setUsers((prev) =>
+                                  prev.map((item) =>
+                                    item.id === u.id ? { ...item, programme: e.target.value } : item
+                                  )
+                                )
+                              }
+                              placeholder="Programme / Course"
+                              className="p-2 rounded border bg-slate-50"
+                            />
+                            <input
+                              value={u.department ?? ''}
+                              onChange={(e) =>
+                                setUsers((prev) =>
+                                  prev.map((item) =>
+                                    item.id === u.id ? { ...item, department: e.target.value } : item
+                                  )
+                                )
+                              }
+                              placeholder="Department"
+                              className="p-2 rounded border bg-slate-50"
+                            />
+                            <input
+                              value={u.faculty ?? ''}
+                              onChange={(e) =>
+                                setUsers((prev) =>
+                                  prev.map((item) =>
+                                    item.id === u.id ? { ...item, faculty: e.target.value } : item
+                                  )
+                                )
+                              }
+                              placeholder="Faculty"
+                              className="p-2 rounded border bg-slate-50"
+                            />
+                          </div>
+                        )}
                       </div>
                     );
                   })}
