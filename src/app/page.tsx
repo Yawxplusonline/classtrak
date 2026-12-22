@@ -1988,7 +1988,13 @@ export default function ClassTraKApp() {
               (u) => u.id !== user.id && canStartChat(user, u).allowed
             ).map((target) => (
               <div key={target.id} className="space-y-2">
-                <div className="p-3 rounded-xl border flex items-center justify-between gap-3">
+                <div
+                  onClick={() => {
+                    setChatTarget(chatTarget?.id === target.id ? null : target);
+                    setChatWarning('');
+                  }}
+                  className="p-3 rounded-xl border flex items-center justify-between gap-3 cursor-pointer hover:bg-slate-50 transition"
+                >
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-full bg-[#0A2342] text-[#FFC72C] flex items-center justify-center font-bold text-sm shrink-0 border-2 border-[#FFC72C]">
                       {target.name[0]}
