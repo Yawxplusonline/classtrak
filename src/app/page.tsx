@@ -624,17 +624,24 @@ export default function ClassTraKApp() {
           </div>
         ) : view === 'dashboard' ? (
           <div className="space-y-3">
-            <div className="p-5 rounded-xl bg-[#0A2342] text-white space-y-4">
+            <div
+              style={{ backgroundColor: activeTheme.primary }}
+              className="p-5 rounded-xl text-white space-y-4 transition-colors"
+            >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   {avatarUrl ? (
                     <img
                       src={avatarUrl}
                       alt={user.name}
-                      className="w-20 h-20 rounded-full object-cover object-top border-2 border-[#FFC72C] shadow-md"
+                      style={{ borderColor: activeTheme.accent }}
+                      className="w-20 h-20 rounded-full object-cover object-top border-2 shadow-md"
                     />
                   ) : (
-                    <div className="w-20 h-20 rounded-full bg-white/15 flex items-center justify-center font-bold text-2xl border-2 border-[#FFC72C] shadow-md">
+                    <div
+                      style={{ borderColor: activeTheme.accent }}
+                      className="w-20 h-20 rounded-full bg-white/15 flex items-center justify-center font-bold text-2xl border-2 shadow-md"
+                    >
                       {user.name[0]}
                     </div>
                   )}
@@ -653,7 +660,10 @@ export default function ClassTraKApp() {
                     </div>
                   )}
                 </div>
-                <span className="px-3 py-1 rounded-full bg-[#FFC72C] text-[#0A2342] text-xs font-bold">
+                <span
+                  style={{ backgroundColor: activeTheme.accent, color: activeTheme.primary }}
+                  className="px-3 py-1 rounded-full text-xs font-bold"
+                >
                   {user.profileRole ?? user.loginRole}
                 </span>
               </div>
