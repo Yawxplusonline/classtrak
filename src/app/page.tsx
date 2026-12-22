@@ -170,6 +170,7 @@ export default function ClassTraKApp() {
   const [chatInput, setChatInput] = useState('');
   const [chatThreads, setChatThreads] = useState<Record<string, { sender: string; text: string }[]>>({});
   const [isRecordingPtt, setIsRecordingPtt] = useState(false);
+  const [showEmojis, setShowEmojis] = useState(false);
 
   useEffect(() => {
     if (view !== 'qr' || user?.loginRole !== 'Student') return;
@@ -2050,17 +2051,28 @@ export default function ClassTraKApp() {
                         ))
                       )}
                     </div>
-                    <div className="flex flex-wrap gap-1.5">
-                      {['😀', '👍', '🙏', '📚', '✅', '🎉', '🔥', '❤️'].map((em) => (
-                        <button
-                          key={em}
-                          type="button"
-                          onClick={() => setChatInput((prev) => prev + em)}
-                          className="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-sm cursor-pointer"
-                        >
-                          {em}
-                        </button>
-                      ))}
+                    <div className="space-y-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setShowEmojis((prev) => !prev)}
+                        className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 cursor-pointer"
+                      >
+                        {showEmojis ? '😀 Hide Emojis' : '😀 Emojis'}
+                      </button>
+                      {showEmojis && (
+                        <div className="flex flex-wrap gap-1.5">
+                          {['😀', '👍', '🙏', '📚', '✅', '🎉', '🔥', '❤️'].map((em) => (
+                            <button
+                              key={em}
+                              type="button"
+                              onClick={() => setChatInput((prev) => prev + em)}
+                              className="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-sm cursor-pointer"
+                            >
+                              {em}
+                            </button>
+                          ))}
+                        </div>
+                      )}
                     </div>
                     <div className="flex gap-2">
                       <input
