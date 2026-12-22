@@ -1,16 +1,35 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Lock, LogOut, Plus, ShieldCheck, Users } from 'lucide-react';
+import {
+  BarChart3,
+  Building2,
+  Download,
+  FileSpreadsheet,
+  KeyRound,
+  Lock,
+  LogOut,
+  Plus,
+  Search,
+  ShieldCheck,
+  Users,
+} from 'lucide-react';
 import { DEMO_USERS, LOGIN_ROLES, registerUser } from '@/lib/auth';
 import { GHANA_UNIVERSITIES } from '@/lib/usted-data';
 import { AppUser, LoginRole } from '@/lib/types';
+
+type AdminTab = 'dashboard' | 'schools' | 'vault' | 'users' | 'logs';
 
 export default function SuperAdminPortal() {
   const [adminId, setAdminId] = useState('SUPERADMIN');
   const [pin, setPin] = useState('SA99');
   const [error, setError] = useState('');
   const [authenticated, setAuthenticated] = useState(false);
+
+  const [tab, setTab] = useState<AdminTab>('dashboard');
+  const [tallyPeriod, setTallyPeriod] = useState<'Daily' | 'Monthly' | 'Termly'>('Daily');
+  const [search, setSearch] = useState('');
+
   const [users, setUsers] = useState<AppUser[]>(DEMO_USERS);
   const [disabledIds, setDisabledIds] = useState<Record<string, boolean>>({});
   const [schools, setSchools] = useState<string[]>(GHANA_UNIVERSITIES);
@@ -19,7 +38,6 @@ export default function SuperAdminPortal() {
   const [newName, setNewName] = useState('');
   const [newIdOrPhone, setNewIdOrPhone] = useState('');
   const [newPin, setNewPin] = useState('');
-  const [previewDashboard, setPreviewDashboard] = useState<LoginRole>('Student');
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
@@ -31,36 +49,49 @@ export default function SuperAdminPortal() {
     }
   };
 
-  const toggleLoginAccess = (id: string) => {
-    setDisabledIds((prev) => ({ ...prev, [id]: !prev[id] }));
-  };
+  const filteredUsers = users.filter((u) => {
+    const q = search.toLowerCase();
+    return (
+      u.name.toLowerCase().includes(q) ||
+      (u.phone ?? '').toLowerCase().includes(q) ||
+      (u.indexNumber ?? '').toLowerCase().includes(q) ||
+      (u.programme ?? '').toLowerCase().includes(q)
+    );
+  });
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F5F7FA]">
-      <header className="bg-[#0A2342] text-white px-6 py-4 flex items-center justify-between border-b-4 border-[#FFC72C]">
-        <div className="flex items-center gap-2.5">
-          <ShieldCheck className="w-6 h-6 text-[#FFC72C]" />
+    <div className="min-h-screen flex flex-col bg-[#F4F6F9]">
+      {/* Top Green Header */}
+      <header className="bg-[#146B3A] text-white px-6 py-3 flex items-center justify-between shadow">
+        <div className="flex items-center gap-3">
+          <div className="w-8 h-8 rounded-lg bg-white/15 border border-white/25 flex items-center justify-center font-extrabold text-xs">
+            CT
+          </div>
           <div>
-            <div className="text-xs font-extrabold tracking-widest uppercase text-[#FFC72C]">
-              ClassTraK • Backend Control
+            <div className="text-sm font-extrabold tracking-wide flex items-center gap-2">
+              CLASSTRAK
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-black/25 text-[10px]">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                LIVE
+              </span>
             </div>
-            <div className="text-lg font-bold">Super Admin Portal</div>
+            <div className="text-[11px] text-emerald-100">by PrimeSource Technologies</div>
           </div>
         </div>
         {authenticated && (
           <button
             onClick={() => setAuthenticated(false)}
-            className="inline-flex items-center gap-1.5 text-xs font-bold bg-[#FFC72C] text-[#0A2342] px-4 py-2 rounded-lg cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-xs font-bold bg-white/15 hover:bg-white/25 px-3.5 py-1.5 rounded-lg cursor-pointer"
           >
             <LogOut className="w-4 h-4" /> Logout
           </button>
         )}
       </header>
 
-      <main className="flex-1 w-full max-w-5xl mx-auto p-6">
+      <main className="flex-1 w-full max-w-5xl mx-auto p-5 space-y-5">
         {!authenticated ? (
           <div className="max-w-md mx-auto bg-white rounded-2xl shadow-lg border p-6 mt-8 space-y-4">
-            <div className="flex items-center gap-2 text-[#0A2342]">
+            <div className="flex items-center gap-2 text-[#146B3A]">
               <Lock className="w-5 h-5" />
               <h1 className="text-xl font-extrabold">Super Admin Login</h1>
             </div>
@@ -89,66 +120,292 @@ export default function SuperAdminPortal() {
               {error && <p className="text-xs font-bold text-red-600">{error}</p>}
               <button
                 type="submit"
-                className="w-full py-3 rounded-xl bg-[#0A2342] text-white font-bold text-sm cursor-pointer"
+                className="w-full py-3 rounded-xl bg-[#146B3A] text-white font-bold text-sm cursor-pointer"
               >
-                Access Super Admin Control
+                Access Super Admin Dashboard
               </button>
             </form>
           </div>
         ) : (
-          <div className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="p-4 rounded-xl bg-white border shadow-sm">
-                <div className="text-xs font-bold text-slate-500">Total Accounts</div>
-                <div className="text-2xl font-extrabold text-[#0A2342]">{users.length}</div>
+          <>
+            {/* Sub-header & Action Pills */}
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h1 className="text-xl font-extrabold text-slate-900">Super Admin Dashboard</h1>
+                <p className="text-xs text-slate-500">PrimeSource Technologies • Real-time live feed</p>
               </div>
-              <div className="p-4 rounded-xl bg-white border shadow-sm">
-                <div className="text-xs font-bold text-slate-500">Universities Loaded</div>
-                <div className="text-2xl font-extrabold text-[#146B3A]">
-                  {schools.length}
+              <div className="flex flex-wrap gap-2">
+                <button
+                  onClick={() => setTab('dashboard')}
+                  className="px-3 py-1.5 rounded-lg bg-white border text-xs font-bold text-slate-700 cursor-pointer"
+                >
+                  Download Tally
+                </button>
+                <button
+                  onClick={() => setTab('users')}
+                  className="px-3 py-1.5 rounded-lg bg-white border text-xs font-bold text-slate-700 cursor-pointer"
+                >
+                  Role &amp; User ON/OFF
+                </button>
+                <button
+                  onClick={() => setTab('schools')}
+                  className="px-3 py-1.5 rounded-lg bg-[#146B3A] text-white text-xs font-bold cursor-pointer"
+                >
+                  Manage Schools
+                </button>
+              </div>
+            </div>
+
+            {/* 2 Highlight Banners */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between gap-3">
+                <div>
+                  <div className="font-bold text-xs text-[#146B3A] flex items-center gap-1.5">
+                    <BarChart3 className="w-4 h-4" /> Proof-of-Teaching Analytics
+                  </div>
+                  <div className="text-[11px] text-slate-600 mt-0.5">
+                    GPS-verified attendance &amp; live CA tracking across all schools
+                  </div>
                 </div>
+                <button
+                  onClick={() => setTab('dashboard')}
+                  className="px-3 py-1.5 rounded-lg bg-[#146B3A] text-white text-xs font-bold shrink-0 cursor-pointer"
+                >
+                  Open Analytics
+                </button>
               </div>
-              <div className="p-4 rounded-xl bg-white border shadow-sm">
-                <div className="text-xs font-bold text-slate-500">Suspended Logins</div>
-                <div className="text-2xl font-extrabold text-red-600">
+
+              <div className="p-4 rounded-xl bg-indigo-50 border border-indigo-200 flex items-center justify-between gap-3">
+                <div>
+                  <div className="font-bold text-xs text-indigo-900 flex items-center gap-1.5">
+                    <KeyRound className="w-4 h-4" /> All Logins &amp; PINs Directory
+                  </div>
+                  <div className="text-[11px] text-slate-600 mt-0.5">
+                    View all {users.length} accounts, PIN codes &amp; phone numbers
+                  </div>
+                </div>
+                <button
+                  onClick={() => setTab('vault')}
+                  className="px-3 py-1.5 rounded-lg bg-white border border-indigo-300 text-indigo-900 text-xs font-bold shrink-0 cursor-pointer"
+                >
+                  Open Logins Vault
+                </button>
+              </div>
+            </div>
+
+            {/* 6 KPI Stat Cards */}
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+              <div className="p-4 rounded-xl bg-white border">
+                <div className="text-[10px] font-bold uppercase text-slate-400">Total Schools</div>
+                <div className="text-2xl font-extrabold text-slate-900">{schools.length}</div>
+              </div>
+              <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200">
+                <div className="text-[10px] font-bold uppercase text-[#146B3A]">Active Accounts</div>
+                <div className="text-2xl font-extrabold text-[#146B3A]">{users.length}</div>
+              </div>
+              <div className="p-4 rounded-xl bg-amber-50 border border-amber-200">
+                <div className="text-[10px] font-bold uppercase text-amber-800">Suspended Logins</div>
+                <div className="text-2xl font-extrabold text-amber-800">
                   {Object.values(disabledIds).filter(Boolean).length}
                 </div>
               </div>
             </div>
 
-            {/* Add School & Add User */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="bg-white rounded-2xl border shadow-sm p-5 space-y-3">
-                <h2 className="font-bold text-sm text-[#0A2342] flex items-center gap-1.5">
-                  <Plus className="w-4 h-4" /> Add School (University)
-                </h2>
-                <input
-                  value={newSchool}
-                  onChange={(e) => setNewSchool(e.target.value)}
-                  placeholder="Enter University Name..."
-                  className="w-full p-2.5 rounded-xl border text-xs"
-                />
+            {/* 5-Tab Navigation */}
+            <div className="grid grid-cols-5 bg-white rounded-xl border p-1 text-xs font-bold">
+              {(
+                [
+                  ['dashboard', 'Dashboard'],
+                  ['schools', 'Schools'],
+                  ['vault', 'Logins Vault'],
+                  ['users', 'Add Users'],
+                  ['logs', 'Logs'],
+                ] as const
+              ).map(([key, label]) => (
                 <button
-                  onClick={() => {
-                    if (!newSchool.trim()) return;
-                    setSchools((prev) => [newSchool.trim(), ...prev]);
-                    setNewSchool('');
-                  }}
-                  className="w-full py-2.5 rounded-xl bg-[#146B3A] text-white text-xs font-bold cursor-pointer"
+                  key={key}
+                  onClick={() => setTab(key)}
+                  className={`py-2 rounded-lg transition cursor-pointer ${
+                    tab === key ? 'bg-[#146B3A] text-white' : 'text-slate-600 hover:bg-slate-50'
+                  }`}
                 >
-                  Add School
+                  {label}
                 </button>
-              </div>
+              ))}
+            </div>
 
-              <div className="bg-white rounded-2xl border shadow-sm p-5 space-y-3">
-                <h2 className="font-bold text-sm text-[#0A2342] flex items-center gap-1.5">
-                  <Plus className="w-4 h-4" /> Add User (Lecturer / Student / HOD / Dean / Admin)
+            {tab === 'dashboard' && (
+              <div className="bg-white rounded-2xl border p-5 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h2 className="font-bold text-sm text-slate-900 flex items-center gap-1.5">
+                      <Users className="w-4 h-4 text-[#146B3A]" />
+                      All Staff &amp; Student Attendance, Hours &amp; Teaching Tally
+                    </h2>
+                    <p className="text-[11px] text-slate-500">
+                      Daily / Monthly / Termly totals across all campuses
+                    </p>
+                  </div>
+                  <div className="flex gap-2">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded border text-xs font-bold">
+                      <FileSpreadsheet className="w-3.5 h-3.5 text-[#146B3A]" /> Excel
+                    </span>
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded border text-xs font-bold">
+                      <Download className="w-3.5 h-3.5 text-red-600" /> PDF
+                    </span>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-3 bg-slate-100 rounded-xl p-1 text-xs font-bold">
+                  {(['Daily', 'Monthly', 'Termly'] as const).map((p) => (
+                    <button
+                      key={p}
+                      onClick={() => setTallyPeriod(p)}
+                      className={`py-1.5 rounded-lg cursor-pointer ${
+                        tallyPeriod === p ? 'bg-[#146B3A] text-white' : 'text-slate-600'
+                      }`}
+                    >
+                      {p}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="relative">
+                  <Search className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
+                  <input
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    placeholder="Search by full name, phone number, index, or course..."
+                    className="w-full pl-9 pr-3 py-2.5 rounded-xl border bg-slate-50 text-xs"
+                  />
+                </div>
+
+                <div className="space-y-3">
+                  {filteredUsers.map((u) => {
+                    const isDisabled = Boolean(disabledIds[u.id]);
+                    return (
+                      <div key={u.id} className="p-4 rounded-xl border space-y-3">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-3">
+                            <div className="w-10 h-10 rounded-full bg-[#146B3A] text-white flex items-center justify-center font-bold text-sm">
+                              {u.name
+                                .split(' ')
+                                .map((n) => n[0])
+                                .join('')
+                                .slice(0, 2)}
+                            </div>
+                            <div>
+                              <div className="font-bold text-sm text-slate-900">{u.name}</div>
+                              <div className="text-[11px] text-slate-500">
+                                {u.loginRole} • {u.phone ?? u.indexNumber} • PIN:{' '}
+                                <span className="font-mono font-bold text-slate-800">{u.pin}</span>
+                              </div>
+                            </div>
+                          </div>
+                          <span
+                            className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
+                              isDisabled
+                                ? 'bg-red-100 text-red-700'
+                                : 'bg-emerald-100 text-[#146B3A]'
+                            }`}
+                          >
+                            {isDisabled ? 'SUSPENDED' : 'ACTIVE'}
+                          </span>
+                        </div>
+                        <div className="grid grid-cols-4 gap-2 pt-2 border-t text-[11px]">
+                          <div>
+                            <div className="text-slate-400">Days Present</div>
+                            <div className="font-bold">1 / 1</div>
+                          </div>
+                          <div>
+                            <div className="text-slate-400">Hours</div>
+                            <div className="font-bold">2.0h</div>
+                          </div>
+                          <div>
+                            <div className="text-slate-400">Status</div>
+                            <div className="font-bold">{u.approvalStatus}</div>
+                          </div>
+                          <div className="text-right">
+                            <button
+                              onClick={() =>
+                                setDisabledIds((prev) => ({ ...prev, [u.id]: !prev[u.id] }))
+                              }
+                              className="px-2.5 py-1 rounded bg-slate-900 text-white font-bold cursor-pointer"
+                            >
+                              {isDisabled ? 'Enable' : 'Disable'}
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {tab === 'schools' && (
+              <div className="bg-white rounded-2xl border p-5 space-y-3">
+                <h2 className="font-bold text-sm text-slate-900 flex items-center gap-1.5">
+                  <Building2 className="w-4 h-4 text-[#146B3A]" /> Add &amp; Manage Universities
+                </h2>
+                <div className="flex gap-2">
+                  <input
+                    value={newSchool}
+                    onChange={(e) => setNewSchool(e.target.value)}
+                    placeholder="Enter University Name..."
+                    className="flex-1 p-2.5 rounded-xl border text-xs"
+                  />
+                  <button
+                    onClick={() => {
+                      if (!newSchool.trim()) return;
+                      setSchools((prev) => [newSchool.trim(), ...prev]);
+                      setNewSchool('');
+                    }}
+                    className="px-4 py-2.5 rounded-xl bg-[#146B3A] text-white text-xs font-bold cursor-pointer"
+                  >
+                    + Add School
+                  </button>
+                </div>
+                <div className="divide-y max-h-72 overflow-y-auto text-xs">
+                  {schools.map((s, i) => (
+                    <div key={i} className="py-2 font-medium text-slate-700">
+                      {i + 1}. {s}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {tab === 'vault' && (
+              <div className="bg-white rounded-2xl border p-5 space-y-3">
+                <h2 className="font-bold text-sm text-slate-900 flex items-center gap-1.5">
+                  <ShieldCheck className="w-4 h-4 text-[#146B3A]" /> Logins Vault (All PINs &amp; Phones)
+                </h2>
+                <div className="divide-y text-xs">
+                  {users.map((u) => (
+                    <div key={u.id} className="py-2.5 flex justify-between">
+                      <span className="font-bold">
+                        {u.name} ({u.loginRole})
+                      </span>
+                      <span className="font-mono">
+                        {u.indexNumber ?? u.phone} | PIN: <b>{u.pin}</b>
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {tab === 'users' && (
+              <div className="bg-white rounded-2xl border p-5 space-y-3">
+                <h2 className="font-bold text-sm text-slate-900 flex items-center gap-1.5">
+                  <Plus className="w-4 h-4 text-[#146B3A]" /> Add User (Any Role)
                 </h2>
                 <div className="grid grid-cols-2 gap-2">
                   <select
                     value={newRole}
                     onChange={(e) => setNewRole(e.target.value as LoginRole)}
-                    className="p-2 rounded-lg border text-xs font-bold"
+                    className="p-2.5 rounded-xl border text-xs font-bold"
                   >
                     {LOGIN_ROLES.map((r) => (
                       <option key={r} value={r}>{r}</option>
@@ -158,20 +415,20 @@ export default function SuperAdminPortal() {
                     value={newName}
                     onChange={(e) => setNewName(e.target.value)}
                     placeholder="Full Name"
-                    className="p-2 rounded-lg border text-xs"
+                    className="p-2.5 rounded-xl border text-xs"
                   />
                   <input
                     value={newIdOrPhone}
                     onChange={(e) => setNewIdOrPhone(e.target.value)}
                     placeholder={newRole === 'Student' ? 'Index Number' : 'Phone Number'}
-                    className="p-2 rounded-lg border text-xs"
+                    className="p-2.5 rounded-xl border text-xs"
                   />
                   <input
                     value={newPin}
                     maxLength={4}
                     onChange={(e) => setNewPin(e.target.value)}
                     placeholder="4-Char PIN"
-                    className="p-2 rounded-lg border text-xs"
+                    className="p-2.5 rounded-xl border text-xs"
                   />
                 </div>
                 <button
@@ -183,97 +440,23 @@ export default function SuperAdminPortal() {
                     setNewIdOrPhone('');
                     setNewPin('');
                   }}
-                  className="w-full py-2.5 rounded-xl bg-[#0A2342] text-white text-xs font-bold cursor-pointer"
+                  className="w-full py-2.5 rounded-xl bg-[#146B3A] text-white text-xs font-bold cursor-pointer"
                 >
                   Create {newRole}
                 </button>
               </div>
-            </div>
+            )}
 
-            {/* View All 5 Role Dashboards */}
-            <div className="bg-white rounded-2xl border shadow-sm p-5 space-y-3">
-              <h2 className="font-bold text-sm text-[#0A2342]">
-                Inspect All User Dashboards
-              </h2>
-              <div className="flex flex-wrap gap-2">
-                {LOGIN_ROLES.map((r) => (
-                  <button
-                    key={r}
-                    onClick={() => setPreviewDashboard(r)}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-bold border cursor-pointer ${
-                      previewDashboard === r
-                        ? 'bg-[#0A2342] text-[#FFC72C] border-[#0A2342]'
-                        : 'bg-slate-50 text-slate-700 border-slate-200'
-                    }`}
-                  >
-                    {r} Dashboard
-                  </button>
-                ))}
+            {tab === 'logs' && (
+              <div className="bg-white rounded-2xl border p-5 text-xs text-slate-600">
+                Real-time system audit logs active. All logins, QR scans, and CA updates are tracked.
               </div>
-              <div className="p-3 rounded-xl bg-slate-50 border text-xs text-slate-700">
-                <span className="font-bold text-[#0A2342]">{previewDashboard} Dashboard:</span>{' '}
-                {users.filter((u) => u.loginRole === previewDashboard).length} active accounts •
-                Full visibility enabled for Super Admin.
-              </div>
-            </div>
-
-            <div className="bg-white rounded-2xl border shadow-sm p-5 space-y-3">
-              <div className="flex items-center gap-2 font-bold text-[#0A2342]">
-                <Users className="w-5 h-5" />
-                <h2>All System Logins, PIN Codes &amp; Phone Numbers</h2>
-              </div>
-              <div className="divide-y">
-                {users.map((u) => {
-                  const isDisabled = Boolean(disabledIds[u.id]);
-                  return (
-                    <div
-                      key={u.id}
-                      className="py-3 flex flex-wrap items-center justify-between gap-2 text-xs"
-                    >
-                      <div>
-                        <div className="font-bold text-sm text-[#0A2342]">
-                          {u.name} ({u.loginRole})
-                        </div>
-                        <div className="text-slate-600 font-medium">
-                          ID/Phone: <span className="font-bold">{u.indexNumber ?? u.phone}</span> •
-                          PIN: <span className="font-mono font-bold text-[#0A2342]">{u.pin}</span> •
-                          Status: {u.approvalStatus}
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <button
-                          onClick={() =>
-                            setUsers((prev) =>
-                              prev.map((item) =>
-                                item.id === u.id
-                                  ? { ...item, approvalStatus: 'HOD Approved' }
-                                  : item
-                              )
-                            )
-                          }
-                          className="px-3 py-1.5 rounded-lg bg-[#146B3A] text-white font-bold cursor-pointer"
-                        >
-                          Approve
-                        </button>
-                        <button
-                          onClick={() => toggleLoginAccess(u.id)}
-                          className={`px-3 py-1.5 rounded-lg text-white font-bold cursor-pointer ${
-                            isDisabled ? 'bg-slate-600' : 'bg-red-600'
-                          }`}
-                        >
-                          {isDisabled ? 'Enable Login' : 'Disable Login'}
-                        </button>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
+            )}
+          </>
         )}
       </main>
 
-      <footer className="bg-[#0A2342] text-white text-center py-2.5 text-[11px] font-medium">
+      <footer className="bg-[#146B3A] text-white text-center py-2.5 text-[11px] font-medium">
         Design And Build By PrimeSource Technologies • Super Admin
       </footer>
     </div>
