@@ -311,3 +311,24 @@ export const LECTURER_COURSES = [
   'Research Methods',
   'Communication Skills',
 ];
+
+export interface UniversityTheme {
+  primary: string;
+  accent: string;
+}
+
+export const UNIVERSITY_THEMES: Record<string, UniversityTheme> = {
+  'Akenten Appiah-Menka University of Skills Training and Entrepreneurial Development (USTED)': {
+    primary: '#146B3A',
+    accent: '#FFC72C',
+  },
+  'University of Ghana (UG)': { primary: '#0A2342', accent: '#C59B27' },
+  'Kwame Nkrumah University of Science and Technology (KNUST)': {
+    primary: '#006837',
+    accent: '#FDB913',
+  },
+  'University of Cape Coast (UCC)': { primary: '#003366', accent: '#FFD700' },
+  'University of Education, Winneba (UEW)': { primary: '#800000', accent: '#FFC72C' },
+  'University for Development Studies (UDS)': { primary: '#006B3F', accent: '#FACC15' },
+  'Ashesi University': { primary: '#9E1B32', accent: '#F59E0B' },
+};

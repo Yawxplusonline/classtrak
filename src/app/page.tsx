@@ -21,6 +21,7 @@ import {
   GHANA_UNIVERSITIES,
   LECTURER_COURSES,
   UNIVERSITY_CAMPUSES,
+  UNIVERSITY_THEMES,
   USTED_ALL_PROGRAMMES,
   USTED_FACULTIES,
 } from '@/lib/usted-data';
@@ -130,6 +131,11 @@ export default function ClassTraKApp() {
     midsem: 1,
     chat: 2,
   });
+
+  const activeTheme = UNIVERSITY_THEMES[selectedUniversity] ?? {
+    primary: '#146B3A',
+    accent: '#FFC72C',
+  };
 
   const mountedQuestions = view === 'midsem' ? midsemQuestions : quizQuestions;
   const setMountedQuestions = view === 'midsem' ? setMidsemQuestions : setQuizQuestions;
@@ -404,7 +410,10 @@ export default function ClassTraKApp() {
   return (
     <div className="min-h-screen flex flex-col w-full bg-[#F5F7FA]">
       {/* Header */}
-      <header className="bg-[#146B3A] text-white px-6 py-3.5 flex items-center justify-between shadow-md">
+      <header
+        style={{ backgroundColor: activeTheme.primary }}
+        className="text-white px-6 py-3.5 flex items-center justify-between shadow-md transition-colors"
+      >
         <div className="flex items-center gap-3">
           {user && view !== 'dashboard' && (
             <button
@@ -2192,7 +2201,10 @@ export default function ClassTraKApp() {
       </main>
 
       {/* Footer */}
-      <footer className="bg-[#0A2342] text-white text-center py-2.5 px-3 text-[11px] font-medium">
+      <footer
+        style={{ backgroundColor: activeTheme.primary }}
+        className="text-white text-center py-2.5 px-3 text-[11px] font-medium transition-colors"
+      >
         Design And Build By PrimeSource Technologies
       </footer>
     </div>
