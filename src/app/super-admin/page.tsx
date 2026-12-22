@@ -297,8 +297,20 @@ export default function SuperAdminPortal() {
                   />
                 </div>
 
-                <div className="space-y-3">
-                  {filteredUsers.map((u) => {
+                <div className="space-y-4">
+                  {Array.from(
+                    new Set(filteredUsers.map((u) => userSchools[u.id] ?? schools[0]))
+                  ).map((schoolName) => {
+                    const schoolUsers = filteredUsers.filter(
+                      (u) => (userSchools[u.id] ?? schools[0]) === schoolName
+                    );
+                    return (
+                      <div key={schoolName} className="space-y-3">
+                        <div className="px-3 py-2 rounded-lg bg-[#146B3A]/10 border border-[#146B3A]/20 font-bold text-xs text-[#146B3A] flex items-center justify-between">
+                          <span>🏫 {schoolName}</span>
+                          <span>{schoolUsers.length} Users</span>
+                        </div>
+                        {schoolUsers.map((u) => {
                     const isDisabled = Boolean(disabledIds[u.id]);
                     return (
                       <div key={u.id} className="p-4 rounded-xl border space-y-3">
@@ -477,6 +489,9 @@ export default function SuperAdminPortal() {
                             </select>
                           </div>
                         )}
+                      </div>
+                    );
+                        })}
                       </div>
                     );
                   })}
