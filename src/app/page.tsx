@@ -73,6 +73,13 @@ export default function ClassTraKApp() {
 
   // QR 3-second rotating token
   const [qrToken, setQrToken] = useState('CT-8821');
+  const [heroImageIdx, setHeroImageIdx] = useState(0);
+  const heroImages = [
+    'https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=900&q=80',
+    'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=900&q=80',
+    'https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=900&q=80',
+    'https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=900&q=80',
+  ];
   const [insideHall, setInsideHall] = useState(true);
   const [scanMsg, setScanMsg] = useState('');
   const [profileSaved, setProfileSaved] = useState('');
@@ -506,7 +513,13 @@ export default function ClassTraKApp() {
           <div className="max-w-md mx-auto space-y-4 mt-2">
             {/* Hero Banner Card */}
             <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#1B7A43] via-[#146B3A] to-[#0A3D20] text-white p-6 shadow-lg">
-              <div className="flex items-center justify-between mb-6">
+              <img
+                src={heroImages[heroImageIdx]}
+                alt="University Campus"
+                className="absolute inset-0 w-full h-full object-cover opacity-30 transition-opacity duration-700"
+              />
+              <div className="relative z-10">
+                <div className="flex items-center justify-between mb-6">
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/30 text-xs font-semibold">
                   <span className="w-2 h-2 rounded-full bg-[#FFC72C]" />
                   {role} Portal
@@ -521,6 +534,7 @@ export default function ClassTraKApp() {
               <p className="text-xs text-emerald-100 mt-1.5">
                 Live classes, daily attendance &amp; CA oversight
               </p>
+              </div>
             </div>
 
             {/* White Form Card */}
