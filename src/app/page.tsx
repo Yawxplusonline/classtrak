@@ -668,7 +668,7 @@ export default function ClassTraKApp() {
                     <div>
                       <div className="font-bold text-lg">{user.name}</div>
                       <div className="text-xs text-slate-300">
-                        {user.indexNumber ?? user.phone} • {user.department ?? user.faculty}
+                        {user.indexNumber ?? user.phone} • {user.faculty ?? user.department}
                       </div>
                       {user.loginRole === 'Student' && (
                         <div className="text-xs font-bold text-[#FFC72C] mt-0.5">
@@ -1414,6 +1414,19 @@ export default function ClassTraKApp() {
                 </div>
               </>
             )}
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">Faculty</label>
+              <select
+                value={user.faculty ?? ''}
+                onChange={(e) => setUser({ ...user, faculty: e.target.value })}
+                className="w-full p-3 rounded-xl border border-slate-200 bg-white"
+              >
+                <option value="">-- Select --</option>
+                {Object.keys(USTED_FACULTIES).map((f) => (
+                  <option key={f} value={f}>{f}</option>
+                ))}
+              </select>
+            </div>
             {user.loginRole !== 'Student' && (
               <>
                 {user.loginRole === 'Lecturer' && (
