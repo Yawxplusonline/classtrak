@@ -310,7 +310,15 @@ export default function SuperAdminPortal() {
                           <span>🏫 {schoolName}</span>
                           <span>{schoolUsers.length} Users</span>
                         </div>
-                        {schoolUsers.map((u) => {
+                        {LOGIN_ROLES.map((roleGroup) => {
+                          const roleUsers = schoolUsers.filter((u) => u.loginRole === roleGroup);
+                          if (roleUsers.length === 0) return null;
+                          return (
+                            <div key={roleGroup} className="space-y-2 pl-2 border-l-2 border-emerald-200">
+                              <div className="text-[11px] font-extrabold uppercase tracking-wider text-slate-600">
+                                {roleGroup}s ({roleUsers.length})
+                              </div>
+                              {roleUsers.map((u) => {
                     const isDisabled = Boolean(disabledIds[u.id]);
                     return (
                       <div key={u.id} className="p-4 rounded-xl border space-y-3">
@@ -491,6 +499,9 @@ export default function SuperAdminPortal() {
                         )}
                       </div>
                     );
+                              })}
+                            </div>
+                          );
                         })}
                       </div>
                     );
