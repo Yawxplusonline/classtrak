@@ -485,6 +485,29 @@ export default function SuperAdminPortal() {
                 >
                   Create {newRole}
                 </button>
+                <div className="pt-3 border-t divide-y text-xs">
+                  {users.map((u) => {
+                    const isOff = Boolean(disabledIds[u.id]);
+                    return (
+                      <div key={u.id} className="py-2 flex items-center justify-between gap-2">
+                        <div>
+                          <span className="font-bold">{u.name}</span> ({u.loginRole}) •{' '}
+                          <span className="font-mono">{u.indexNumber ?? u.phone}</span>
+                        </div>
+                        <button
+                          onClick={() =>
+                            setDisabledIds((prev) => ({ ...prev, [u.id]: !prev[u.id] }))
+                          }
+                          className={`px-3 py-1 rounded text-white font-bold cursor-pointer ${
+                            isOff ? 'bg-[#146B3A]' : 'bg-red-600'
+                          }`}
+                        >
+                          {isOff ? 'Turn ON' : 'Turn OFF'}
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
             )}
 
