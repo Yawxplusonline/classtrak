@@ -15,7 +15,7 @@ import {
   Users,
 } from 'lucide-react';
 import { DEMO_USERS, LOGIN_ROLES, registerUser } from '@/lib/auth';
-import { GHANA_UNIVERSITIES } from '@/lib/usted-data';
+import { GHANA_UNIVERSITIES, LECTURER_COURSES, USTED_ALL_PROGRAMMES, USTED_FACULTIES } from '@/lib/usted-data';
 import { AppUser, LoginRole } from '@/lib/types';
 
 type AdminTab = 'dashboard' | 'schools' | 'vault' | 'users' | 'logs';
@@ -407,7 +407,7 @@ export default function SuperAdminPortal() {
                               placeholder="Index Number"
                               className="p-2 rounded border bg-slate-50"
                             />
-                            <input
+                            <select
                               value={u.programme ?? ''}
                               onChange={(e) =>
                                 setUsers((prev) =>
@@ -416,10 +416,17 @@ export default function SuperAdminPortal() {
                                   )
                                 )
                               }
-                              placeholder="Programme / Course"
                               className="p-2 rounded border bg-slate-50"
-                            />
-                            <input
+                            >
+                              <option value="">-- Select Programme / Course --</option>
+                              {(u.loginRole === 'Lecturer'
+                                ? LECTURER_COURSES
+                                : USTED_ALL_PROGRAMMES
+                              ).map((p) => (
+                                <option key={p} value={p}>{p}</option>
+                              ))}
+                            </select>
+                            <select
                               value={u.department ?? ''}
                               onChange={(e) =>
                                 setUsers((prev) =>
@@ -428,10 +435,21 @@ export default function SuperAdminPortal() {
                                   )
                                 )
                               }
-                              placeholder="Department"
                               className="p-2 rounded border bg-slate-50"
-                            />
-                            <input
+                            >
+                              <option value="">-- Select Department --</option>
+                              {[
+                                'Computer Science & IT',
+                                'Mathematics Education',
+                                'Accounting & Finance',
+                                'Engineering',
+                                'Vocational & Hospitality',
+                                'Agriculture Education',
+                              ].map((d) => (
+                                <option key={d} value={d}>{d}</option>
+                              ))}
+                            </select>
+                            <select
                               value={u.faculty ?? ''}
                               onChange={(e) =>
                                 setUsers((prev) =>
@@ -440,9 +458,13 @@ export default function SuperAdminPortal() {
                                   )
                                 )
                               }
-                              placeholder="Faculty"
                               className="p-2 rounded border bg-slate-50"
-                            />
+                            >
+                              <option value="">-- Select Faculty --</option>
+                              {Object.keys(USTED_FACULTIES).map((f) => (
+                                <option key={f} value={f}>{f}</option>
+                              ))}
+                            </select>
                             <select
                               value={userSchools[u.id] ?? schools[0]}
                               onChange={(e) =>
