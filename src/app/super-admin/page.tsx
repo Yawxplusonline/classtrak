@@ -33,6 +33,7 @@ export default function SuperAdminPortal() {
   const [users, setUsers] = useState<AppUser[]>(DEMO_USERS);
   const [disabledIds, setDisabledIds] = useState<Record<string, boolean>>({});
   const [schools, setSchools] = useState<string[]>(GHANA_UNIVERSITIES);
+  const [disabledSchools, setDisabledSchools] = useState<Record<string, boolean>>({});
   const [newSchool, setNewSchool] = useState('');
   const [newRole, setNewRole] = useState<LoginRole>('Lecturer');
   const [newName, setNewName] = useState('');
@@ -367,11 +368,36 @@ export default function SuperAdminPortal() {
                   </button>
                 </div>
                 <div className="divide-y max-h-72 overflow-y-auto text-xs">
-                  {schools.map((s, i) => (
-                    <div key={i} className="py-2 font-medium text-slate-700">
-                      {i + 1}. {s}
-                    </div>
-                  ))}
+                  {schools.map((s, i) => {
+                    const isOff = Boolean(disabledSchools[s]);
+                    return (
+                      <div key={s} className="py-2 flex items-center justify-between gap-2">
+                        <span className={`font-medium ${isOff ? 'line-through text-slate-400' : 'text-slate-700'}`}>
+                          {i + 1}. {s}
+                        </span>
+                        <div className="flex gap-1.5 shrink-0">
+                          <button
+                            onClick={() =>
+                              setDisabledSchools((prev) => ({ ...prev, [s]: !prev[s] }))
+                            }
+                            className={`px-2.5 py-1 rounded text-white font-bold cursor-pointer ${
+                              isOff ? 'bg-[#146B3A]' : 'bg-amber-600'
+                            }`}
+                          >
+                            {isOff ? 'Turn ON' : 'Turn OFF'}
+                          </button>
+                          <button
+                            onClick={() =>
+                              setSchools((prev) => prev.filter((item) => item !== s))
+                            }
+                            className="px-2.5 py-1 rounded bg-red-600 text-white font-bold cursor-pointer"
+                          >
+                            Remove
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
             )}
@@ -382,16 +408,31 @@ export default function SuperAdminPortal() {
                   <ShieldCheck className="w-4 h-4 text-[#146B3A]" /> Logins Vault (All PINs &amp; Phones)
                 </h2>
                 <div className="divide-y text-xs">
-                  {users.map((u) => (
-                    <div key={u.id} className="py-2.5 flex justify-between">
-                      <span className="font-bold">
-                        {u.name} ({u.loginRole})
-                      </span>
-                      <span className="font-mono">
-                        {u.indexNumber ?? u.phone} | PIN: <b>{u.pin}</b>
-                      </span>
-                    </div>
-                  ))}
+                  {users.map((u) => {
+                    const isOff = Boolean(disabledIds[u.id]);
+                    return (
+                      <div key={u.id} className="py-2.5 flex items-center justify-between gap-2">
+                        <div>
+                          <span className="font-bold">
+                            {u.name} ({u.loginRole})
+                          </span>
+                          <span className="ml-2 font-mono text-slate-600">
+                            {u.indexNumber ?? u.phone} | PIN: <b>{u.pin}</b>
+                          </span>
+                        </div>
+                        <button
+                          onClick={() =>
+                            setDisabledIds((prev) => ({ ...prev, [u.id]: !prev[u.id] }))
+                          }
+                          className={`px-2.5 py-1 rounded text-white font-bold cursor-pointer ${
+                            isOff ? 'bg-[#146B3A]' : 'bg-red-600'
+                          }`}
+                        >
+                          {isOff ? 'Turn ON' : 'Turn OFF'}
+                        </button>
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
             )}
