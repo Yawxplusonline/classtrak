@@ -27,7 +27,7 @@ export default function SuperAdminPortal() {
   const [authenticated, setAuthenticated] = useState(false);
 
   const [tab, setTab] = useState<AdminTab>('dashboard');
-  const [tallyPeriod, setTallyPeriod] = useState<'Daily' | 'Monthly' | 'Termly'>('Daily');
+  const [tallyPeriod, setTallyPeriod] = useState<'Daily' | 'Monthly' | 'Semester'>('Daily');
   const [search, setSearch] = useState('');
 
   const [users, setUsers] = useState<AppUser[]>(DEMO_USERS);
@@ -244,7 +244,7 @@ export default function SuperAdminPortal() {
                       All Staff &amp; Student Attendance, Hours &amp; Teaching Tally
                     </h2>
                     <p className="text-[11px] text-slate-500">
-                      Daily / Monthly / Termly totals across all campuses
+                      Daily / Monthly / Semester totals across all campuses
                     </p>
                   </div>
                   <div className="flex gap-2">
@@ -258,7 +258,7 @@ export default function SuperAdminPortal() {
                 </div>
 
                 <div className="grid grid-cols-3 bg-slate-100 rounded-xl p-1 text-xs font-bold">
-                  {(['Daily', 'Monthly', 'Termly'] as const).map((p) => (
+                  {(['Daily', 'Monthly', 'Semester'] as const).map((p) => (
                     <button
                       key={p}
                       onClick={() => setTallyPeriod(p)}
@@ -438,58 +438,15 @@ export default function SuperAdminPortal() {
             )}
 
             {tab === 'users' && (
-              <div className="bg-white rounded-2xl border p-5 space-y-3">
+              <div className="bg-white rounded-2xl border p-5 space-y-4">
                 <h2 className="font-bold text-sm text-slate-900 flex items-center gap-1.5">
-                  <Plus className="w-4 h-4 text-[#146B3A]" /> Add User (Any Role)
+                  <Users className="w-4 h-4 text-[#146B3A]" /> Role &amp; User ON/OFF (All System Users)
                 </h2>
-                <div className="grid grid-cols-2 gap-2">
-                  <select
-                    value={newRole}
-                    onChange={(e) => setNewRole(e.target.value as LoginRole)}
-                    className="p-2.5 rounded-xl border text-xs font-bold"
-                  >
-                    {LOGIN_ROLES.map((r) => (
-                      <option key={r} value={r}>{r}</option>
-                    ))}
-                  </select>
-                  <input
-                    value={newName}
-                    onChange={(e) => setNewName(e.target.value)}
-                    placeholder="Full Name"
-                    className="p-2.5 rounded-xl border text-xs"
-                  />
-                  <input
-                    value={newIdOrPhone}
-                    onChange={(e) => setNewIdOrPhone(e.target.value)}
-                    placeholder={newRole === 'Student' ? 'Index Number' : 'Phone Number'}
-                    className="p-2.5 rounded-xl border text-xs"
-                  />
-                  <input
-                    value={newPin}
-                    maxLength={4}
-                    onChange={(e) => setNewPin(e.target.value)}
-                    placeholder="4-Char PIN"
-                    className="p-2.5 rounded-xl border text-xs"
-                  />
-                </div>
-                <button
-                  onClick={() => {
-                    const created = registerUser(newRole, newName, newIdOrPhone, newPin);
-                    if (!created) return;
-                    setUsers((prev) => [...prev, created]);
-                    setNewName('');
-                    setNewIdOrPhone('');
-                    setNewPin('');
-                  }}
-                  className="w-full py-2.5 rounded-xl bg-[#146B3A] text-white text-xs font-bold cursor-pointer"
-                >
-                  Create {newRole}
-                </button>
-                <div className="pt-3 border-t divide-y text-xs">
+                <div className="divide-y text-xs">
                   {users.map((u) => {
                     const isOff = Boolean(disabledIds[u.id]);
                     return (
-                      <div key={u.id} className="py-2 flex items-center justify-between gap-2">
+                      <div key={u.id} className="py-2.5 flex items-center justify-between gap-2">
                         <div>
                           <span className="font-bold">{u.name}</span> ({u.loginRole}) •{' '}
                           <span className="font-mono">{u.indexNumber ?? u.phone}</span>
@@ -507,6 +464,54 @@ export default function SuperAdminPortal() {
                       </div>
                     );
                   })}
+                </div>
+                <div className="pt-4 border-t space-y-3">
+                  <h3 className="font-bold text-xs text-slate-700 flex items-center gap-1.5">
+                    <Plus className="w-4 h-4 text-[#146B3A]" /> Add New User
+                  </h3>
+                  <div className="grid grid-cols-2 gap-2">
+                    <select
+                      value={newRole}
+                      onChange={(e) => setNewRole(e.target.value as LoginRole)}
+                      className="p-2.5 rounded-xl border text-xs font-bold"
+                    >
+                      {LOGIN_ROLES.map((r) => (
+                        <option key={r} value={r}>{r}</option>
+                      ))}
+                    </select>
+                    <input
+                      value={newName}
+                      onChange={(e) => setNewName(e.target.value)}
+                      placeholder="Full Name"
+                      className="p-2.5 rounded-xl border text-xs"
+                    />
+                    <input
+                      value={newIdOrPhone}
+                      onChange={(e) => setNewIdOrPhone(e.target.value)}
+                      placeholder={newRole === 'Student' ? 'Index Number' : 'Phone Number'}
+                      className="p-2.5 rounded-xl border text-xs"
+                    />
+                    <input
+                      value={newPin}
+                      maxLength={4}
+                      onChange={(e) => setNewPin(e.target.value)}
+                      placeholder="4-Char PIN"
+                      className="p-2.5 rounded-xl border text-xs"
+                    />
+                  </div>
+                  <button
+                    onClick={() => {
+                      const created = registerUser(newRole, newName, newIdOrPhone, newPin);
+                      if (!created) return;
+                      setUsers((prev) => [...prev, created]);
+                      setNewName('');
+                      setNewIdOrPhone('');
+                      setNewPin('');
+                    }}
+                    className="w-full py-2.5 rounded-xl bg-[#146B3A] text-white text-xs font-bold cursor-pointer"
+                  >
+                    Create {newRole}
+                  </button>
                 </div>
               </div>
             )}
