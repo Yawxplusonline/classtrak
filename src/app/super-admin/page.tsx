@@ -39,7 +39,20 @@ export default function SuperAdminPortal() {
   const [search, setSearch] = useState('');
 
   const [users, setUsers] = useState<AppUser[]>(DEMO_USERS);
-  const [disabledIds, setDisabledIds] = useState<Record<string, boolean>>({});
+  const [disabledIds, setDisabledIds] = useState<Record<string, boolean>>(() => {
+    if (typeof window === 'undefined') return {};
+    try {
+      return JSON.parse(localStorage.getItem('classtrak_disabled_ids') || '{}');
+    } catch {
+      return {};
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('classtrak_disabled_ids', JSON.stringify(disabledIds));
+    } catch {}
+  }, [disabledIds]);
   const [schools, setSchools] = useState<string[]>(GHANA_UNIVERSITIES);
   const [disabledSchools, setDisabledSchools] = useState<Record<string, boolean>>({});
   const [newSchool, setNewSchool] = useState('');

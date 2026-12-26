@@ -432,6 +432,14 @@ export default function ClassTraKApp() {
       setError('Invalid credentials or 4-character alphanumeric PIN.');
       return;
     }
+    try {
+      const disabledMap = JSON.parse(localStorage.getItem('classtrak_disabled_ids') || '{}');
+      if (disabledMap[loggedIn.id]) {
+        setError('This account has been turned OFF by Super Admin.');
+        return;
+      }
+      localStorage.setItem('classtrak_user', JSON.stringify(loggedIn));
+    } catch {}
     setUser(loggedIn);
     setView('dashboard');
     setError('');
