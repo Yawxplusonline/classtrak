@@ -780,7 +780,7 @@ export default function ClassTraKApp() {
                       <div className="flex flex-wrap gap-1.5">
                         {lecturerClasses.split(',').map((cls) => {
                           const c = cls.trim();
-                          if (!c) return null;
+                          if (!c || combinedSelection.includes(c)) return null;
                           const selected = activeClassStudents === c;
                           return (
                             <button
@@ -1592,11 +1592,14 @@ export default function ClassTraKApp() {
                       </div>
                       <div className="p-2.5 rounded-xl bg-slate-50 border text-xs text-slate-700 font-medium space-y-2">
                         <div>Selected Normal Classes (click × to remove):</div>
-                        {lecturerClasses ? (
+                        {lecturerClasses
+                          .split(',')
+                          .map((s) => s.trim())
+                          .filter((c) => c && !combinedSelection.includes(c)).length > 0 ? (
                           <div className="flex flex-wrap gap-1.5">
                             {lecturerClasses.split(',').map((cls) => {
                               const c = cls.trim();
-                              if (!c) return null;
+                              if (!c || combinedSelection.includes(c)) return null;
                               return (
                                 <span
                                   key={c}
