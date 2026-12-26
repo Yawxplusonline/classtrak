@@ -310,6 +310,12 @@ export default function ClassTraKApp() {
   }, [view, user?.loginRole]);
 
   useEffect(() => {
+    try {
+      if (user) localStorage.setItem('classtrak_user', JSON.stringify(user));
+    } catch {}
+  }, [user]);
+
+  useEffect(() => {
     if (!examActive) return;
     const t = setTimeout(() => {
       if (timeLeftSec <= 1) {
@@ -376,6 +382,12 @@ export default function ClassTraKApp() {
       stopCamera();
     };
   }, [view, user?.loginRole]);
+
+  useEffect(() => {
+    try {
+      if (user) localStorage.setItem('classtrak_user', JSON.stringify(user));
+    } catch {}
+  }, [user]);
 
   useEffect(() => {
     if (!examActive) return;
