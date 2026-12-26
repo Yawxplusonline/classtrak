@@ -124,7 +124,25 @@ export default function ClassTraKApp() {
     'L200 D Class, L200 E Class, L200 F Class, L100 A Class, L100 D Class'
   );
   const [activeClassStudents, setActiveClassStudents] = useState<string | null>(null);
-  const [combinedSelection, setCombinedSelection] = useState<string[]>([]);
+  const [combinedSelection, setCombinedSelection] = useState<string[]>(() => {
+    if (typeof window === 'undefined') return [];
+    try {
+      const saved = window.localStorage.getItem('classtrak_combined_classes');
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(
+        'classtrak_combined_classes',
+        JSON.stringify(combinedSelection)
+      );
+    } catch {
+      // ignore storage errors
+    }
+  }, [combinedSelection]);
   const [showTomorrowPopup, setShowTomorrowPopup] = useState(false);
   const [semester, setSemester] = useState<'Semester 1' | 'Semester 2' | ''>('Semester 2');
   const [qrDurationMins, setQrDurationMins] = useState(10);
