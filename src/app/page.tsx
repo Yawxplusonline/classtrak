@@ -1521,7 +1521,9 @@ export default function ClassTraKApp() {
                         <button
                           type="button"
                           onClick={() => {
-                            const item = `L${lecLevel} ${lecClassLetter} Class`;
+                            const dept = user.department || 'Computer Science & IT';
+                            const course = user.programme || 'Database Management';
+                            const item = `${dept} • ${course} • L${lecLevel} ${lecClassLetter} Class`;
                             const existing = lecturerClasses
                               .split(',')
                               .map((s) => s.trim())
