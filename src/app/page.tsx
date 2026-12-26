@@ -799,47 +799,32 @@ export default function ClassTraKApp() {
                             </button>
                           );
                         })}
+                        {combinedSelection.length > 0 && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setActiveClassStudents(
+                                activeClassStudents === 'COMBINED' ? null : 'COMBINED'
+                              )
+                            }
+                            className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition cursor-pointer ${
+                              activeClassStudents === 'COMBINED'
+                                ? 'bg-[#FFC72C] text-[#0A2342] border-[#FFC72C]'
+                                : 'bg-white/10 text-white border-white/25 hover:bg-white/20'
+                            }`}
+                          >
+                            Combined ({combinedSelection.join(', ')})
+                          </button>
+                        )}
                       </div>
                     )}
                     {activeClassStudents && (
                       <div className="mt-2 p-3 rounded-lg bg-white text-slate-800 space-y-1">
                         <div className="font-bold text-[11px] text-[#0A2342]">
                           {activeClassStudents === 'COMBINED'
-                            ? `Combined Class (${
-                                combinedSelection.length > 0
-                                  ? combinedSelection.join(', ')
-                                  : 'Select classes below'
-                              })`
+                            ? `Combined Class (${combinedSelection.join(', ')})`
                             : `Students in ${activeClassStudents} (CA):`}
                         </div>
-                        {activeClassStudents === 'COMBINED' && (
-                          <div className="flex flex-wrap gap-1.5 pb-1.5 border-b">
-                            {lecturerClasses.split(',').map((cls) => {
-                              const c = cls.trim();
-                              if (!c) return null;
-                              const checked = combinedSelection.includes(c);
-                              return (
-                                <button
-                                  key={c}
-                                  type="button"
-                                  onClick={() =>
-                                    setCombinedSelection((prev) =>
-                                      checked ? prev.filter((x) => x !== c) : [...prev, c]
-                                    )
-                                  }
-                                  className={`px-2 py-0.5 rounded text-[10px] font-bold border cursor-pointer ${
-                                    checked
-                                      ? 'bg-[#146B3A] text-white border-[#146B3A]'
-                                      : 'bg-slate-100 text-slate-700 border-slate-300'
-                                  }`}
-                                >
-                                  {checked ? '✓ ' : '+ '}
-                                  {c}
-                                </button>
-                              );
-                            })}
-                          </div>
-                        )}
                         {DEMO_USERS.filter((u) => u.loginRole === 'Student').map((s) => (
                           <div
                             key={s.id}
@@ -1605,8 +1590,8 @@ export default function ClassTraKApp() {
                           + Add Class
                         </button>
                       </div>
-                      <div className="p-2.5 rounded-xl bg-slate-50 border text-xs text-slate-700 font-medium space-y-1.5">
-                        <div>Selected Classes (click × to remove):</div>
+                      <div className="p-2.5 rounded-xl bg-slate-50 border text-xs text-slate-700 font-medium space-y-2">
+                        <div>Selected Normal Classes (click × to remove):</div>
                         {lecturerClasses ? (
                           <div className="flex flex-wrap gap-1.5">
                             {lecturerClasses.split(',').map((cls) => {
@@ -1626,6 +1611,7 @@ export default function ClassTraKApp() {
                                         .map((s) => s.trim())
                                         .filter((s) => s && s !== c);
                                       setLecturerClasses(next.join(', '));
+                                      setCombinedSelection((prev) => prev.filter((x) => x !== c));
                                     }}
                                     className="text-red-600 hover:text-red-800 font-extrabold cursor-pointer"
                                     title="Delete class"
@@ -1638,6 +1624,39 @@ export default function ClassTraKApp() {
                           </div>
                         ) : (
                           <span>None</span>
+                        )}
+                        {lecturerClasses && (
+                          <div className="pt-2 border-t border-slate-200 space-y-1.5">
+                            <div className="text-[11px] font-bold text-slate-700">
+                              Combine Classes (Optional — select classes to combine):
+                            </div>
+                            <div className="flex flex-wrap gap-1.5">
+                              {lecturerClasses.split(',').map((cls) => {
+                                const c = cls.trim();
+                                if (!c) return null;
+                                const checked = combinedSelection.includes(c);
+                                return (
+                                  <button
+                                    key={`combine-${c}`}
+                                    type="button"
+                                    onClick={() =>
+                                      setCombinedSelection((prev) =>
+                                        checked ? prev.filter((x) => x !== c) : [...prev, c]
+                                      )
+                                    }
+                                    className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border cursor-pointer ${
+                                      checked
+                                        ? 'bg-[#146B3A] text-white border-[#146B3A]'
+                                        : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'
+                                    }`}
+                                  >
+                                    {checked ? '✓ ' : '+ '}
+                                    {c}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </div>
                         )}
                       </div>
                     </div>
