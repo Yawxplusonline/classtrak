@@ -124,6 +124,7 @@ export default function ClassTraKApp() {
     'L200 D Class, L200 E Class, L200 F Class, L100 A Class, L100 D Class'
   );
   const [activeClassStudents, setActiveClassStudents] = useState<string | null>(null);
+  const [combinedSelection, setCombinedSelection] = useState<string[]>([]);
   const [showTomorrowPopup, setShowTomorrowPopup] = useState(false);
   const [semester, setSemester] = useState<'Semester 1' | 'Semester 2' | ''>('Semester 2');
   const [qrDurationMins, setQrDurationMins] = useState(10);
@@ -803,8 +804,42 @@ export default function ClassTraKApp() {
                     {activeClassStudents && (
                       <div className="mt-2 p-3 rounded-lg bg-white text-slate-800 space-y-1">
                         <div className="font-bold text-[11px] text-[#0A2342]">
-                          Students in {activeClassStudents} (CA):
+                          {activeClassStudents === 'COMBINED'
+                            ? `Combined Class (${
+                                combinedSelection.length > 0
+                                  ? combinedSelection.join(', ')
+                                  : 'Select classes below'
+                              })`
+                            : `Students in ${activeClassStudents} (CA):`}
                         </div>
+                        {activeClassStudents === 'COMBINED' && (
+                          <div className="flex flex-wrap gap-1.5 pb-1.5 border-b">
+                            {lecturerClasses.split(',').map((cls) => {
+                              const c = cls.trim();
+                              if (!c) return null;
+                              const checked = combinedSelection.includes(c);
+                              return (
+                                <button
+                                  key={c}
+                                  type="button"
+                                  onClick={() =>
+                                    setCombinedSelection((prev) =>
+                                      checked ? prev.filter((x) => x !== c) : [...prev, c]
+                                    )
+                                  }
+                                  className={`px-2 py-0.5 rounded text-[10px] font-bold border cursor-pointer ${
+                                    checked
+                                      ? 'bg-[#146B3A] text-white border-[#146B3A]'
+                                      : 'bg-slate-100 text-slate-700 border-slate-300'
+                                  }`}
+                                >
+                                  {checked ? '✓ ' : '+ '}
+                                  {c}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        )}
                         {DEMO_USERS.filter((u) => u.loginRole === 'Student').map((s) => (
                           <div
                             key={s.id}
