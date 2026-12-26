@@ -2028,21 +2028,42 @@ export default function ClassTraKApp() {
                     Q{idx + 1}: {q.prompt}
                   </p>
                   {user.loginRole === 'Lecturer' ? (
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-bold text-[#146B3A]">Correct Answer:</span>
-                      <select
-                        value={q.answerKey}
+                    <div className="space-y-2">
+                      <input
+                        value={q.prompt}
                         onChange={(e) => {
                           const next = [...mountedQuestions];
-                          next[idx] = { ...q, answerKey: e.target.value };
+                          next[idx] = { ...q, prompt: e.target.value };
                           setMountedQuestions(next);
                         }}
-                        className="p-1.5 rounded border bg-white text-xs font-bold"
-                      >
-                        {q.options.map((opt) => (
-                          <option key={opt} value={opt}>{opt}</option>
-                        ))}
-                      </select>
+                        className="w-full p-2 rounded border bg-white text-xs font-semibold"
+                        placeholder="Edit question..."
+                      />
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[11px] font-bold text-[#146B3A]">Correct Answer:</span>
+                        <select
+                          value={q.answerKey}
+                          onChange={(e) => {
+                            const next = [...mountedQuestions];
+                            next[idx] = { ...q, answerKey: e.target.value };
+                            setMountedQuestions(next);
+                          }}
+                          className="p-1.5 rounded border bg-white text-xs font-bold flex-1"
+                        >
+                          {q.options.map((opt) => (
+                            <option key={opt} value={opt}>{opt}</option>
+                          ))}
+                        </select>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setMountedQuestions(mountedQuestions.filter((_, i) => i !== idx))
+                          }
+                          className="px-2.5 py-1 rounded bg-red-600 text-white text-[11px] font-bold cursor-pointer"
+                        >
+                          Remove
+                        </button>
+                      </div>
                     </div>
                   ) : (
                     <div className="grid grid-cols-1 gap-1.5 pt-1">
