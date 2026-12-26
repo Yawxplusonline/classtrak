@@ -124,6 +124,7 @@ export default function ClassTraKApp() {
     'L200 D Class, L200 E Class, L200 F Class, L100 A Class, L100 D Class'
   );
   const [activeClassStudents, setActiveClassStudents] = useState<string | null>(null);
+  const [showTomorrowPopup, setShowTomorrowPopup] = useState(false);
   const [semester, setSemester] = useState<'Semester 1' | 'Semester 2' | ''>('Semester 2');
   const [qrDurationMins, setQrDurationMins] = useState(10);
   const [presentStudents, setPresentStudents] = useState<AppUser[]>([DEMO_USERS[0], DEMO_USERS[1]]);
@@ -310,6 +311,19 @@ export default function ClassTraKApp() {
   }, [view, user?.loginRole]);
 
   useEffect(() => {
+    if (user?.loginRole !== 'Lecturer') return;
+    const check8pm = () => {
+      const now = new Date();
+      if (now.getHours() === 20 && now.getMinutes() === 0) {
+        setShowTomorrowPopup(true);
+      }
+    };
+    check8pm();
+    const id = setInterval(check8pm, 30000);
+    return () => clearInterval(id);
+  }, [user?.loginRole]);
+
+  useEffect(() => {
     try {
       if (user) localStorage.setItem('classtrak_user', JSON.stringify(user));
     } catch {}
@@ -382,6 +396,19 @@ export default function ClassTraKApp() {
       stopCamera();
     };
   }, [view, user?.loginRole]);
+
+  useEffect(() => {
+    if (user?.loginRole !== 'Lecturer') return;
+    const check8pm = () => {
+      const now = new Date();
+      if (now.getHours() === 20 && now.getMinutes() === 0) {
+        setShowTomorrowPopup(true);
+      }
+    };
+    check8pm();
+    const id = setInterval(check8pm, 30000);
+    return () => clearInterval(id);
+  }, [user?.loginRole]);
 
   useEffect(() => {
     try {
@@ -1636,6 +1663,21 @@ export default function ClassTraKApp() {
                           </button>
                         );
                       })}
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setActiveClassStudents(
+                            activeClassStudents === 'COMBINED' ? null : 'COMBINED'
+                          )
+                        }
+                        className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition cursor-pointer ${
+                          activeClassStudents === 'COMBINED'
+                            ? 'bg-[#FFC72C] text-[#0A2342] border-[#FFC72C]'
+                            : 'bg-white/20 text-white border-white/40 hover:bg-white/30'
+                        }`}
+                      >
+                        Combined Class (All Students)
+                      </button>
                     </div>
                   )}
                   {activeClassStudents && (
