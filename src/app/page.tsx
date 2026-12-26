@@ -1572,8 +1572,40 @@ export default function ClassTraKApp() {
                           + Add Class
                         </button>
                       </div>
-                      <div className="p-2.5 rounded-xl bg-slate-50 border text-xs text-slate-700 font-medium">
-                        Selected: {lecturerClasses || 'None'}
+                      <div className="p-2.5 rounded-xl bg-slate-50 border text-xs text-slate-700 font-medium space-y-1.5">
+                        <div>Selected Classes (click × to remove):</div>
+                        {lecturerClasses ? (
+                          <div className="flex flex-wrap gap-1.5">
+                            {lecturerClasses.split(',').map((cls) => {
+                              const c = cls.trim();
+                              if (!c) return null;
+                              return (
+                                <span
+                                  key={c}
+                                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-xs font-bold"
+                                >
+                                  {c}
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      const next = lecturerClasses
+                                        .split(',')
+                                        .map((s) => s.trim())
+                                        .filter((s) => s && s !== c);
+                                      setLecturerClasses(next.join(', '));
+                                    }}
+                                    className="text-red-600 hover:text-red-800 font-extrabold cursor-pointer"
+                                    title="Delete class"
+                                  >
+                                    ×
+                                  </button>
+                                </span>
+                              );
+                            })}
+                          </div>
+                        ) : (
+                          <span>None</span>
+                        )}
                       </div>
                     </div>
                     <div>
